@@ -1,38 +1,41 @@
-# fortigate-health - 2026-11-27
+# fortigate-health - 2026-11-28
 
-**Verdict: HEALTHY** — every resource counter is well below the 80% threshold; nothing to flag.
+**Verdict: HEALTHY** — all resource counters are far below the 80% attention threshold; no metric exceeded 40% in the last 24 hours.
 
-- **Device:** fw-maniak-hq — FortiGate 80F, serial FGT80FTK22061709, FortiOS v7.4.11 build 2878, VDOM root
-- **Check time:** 2026-11-27 09:00:05 America/Toronto (14:00:05 UTC)
-- **Sources:** read-only `fg_resource_usage` + `fg_system_status` (plus `fg_log_state` for the disk/logging context). No configuration was read back with write tools and nothing on the firewall was changed.
+- Device: fw-maniak-hq — FortiGate 80F, FortiOS v7.4.11 build 2878, VDOM `root`, serial FGT80FTK22061709
+- Sample time: 2026-11-28 14:00:08 UTC (09:00:08 EST, America/Toronto)
+- Sources: read-only `fg_system_status` + `fg_resource_usage` (monitor/performance API). No configuration changes made.
 
-## Resource usage
+## Resource usage (fg_resource_usage)
 
-| Metric | Current | 24 h max | 24 h avg | Status |
-|---|---|---|---|---|
-| CPU (all 8 cores) | 0 % | 19 % | 0 % | OK |
-| Memory | 38 % — 1.41 GiB / 3.63 GiB (1,516,670,976 / 3,897,774,080 bytes) | 39 % | 38 % | OK |
-| Disk | 0 % (see note) | 0 % | 0 % | OK / n-a |
-| Sessions (IPv4) | 1,078 | 2,016 | 912 | OK |
-| Sessions (IPv6) | 15 | 21 | 10 | OK |
-| Session setup rate | 12 /s | 172 /s | 3-4 /s | OK |
-| Session setup rate (IPv6) | 0 /s | 7 /s | 0 /s | OK |
-| NPU-offloaded sessions | 487 | 1,044 | 397 | OK |
-| NPU-offloaded sessions (IPv6) | 0 | 0 | 0 | OK |
-| NTurbo sessions | 26 | 92 | 20 | OK |
-| NTurbo sessions (IPv6) | 0 | 0 | 0 | OK |
-| FortiCloud log rate | 11 /s | 107 /s | 11 /s | OK |
-| Local-disk log rate | 0 /s | 0 /s | 0 /s | n/a |
-| FortiAnalyzer log rate | 0 /s | 0 /s | 0 /s | n/a |
-| FortiAnalyzer-cloud log rate | 0 /s | 0 /s | 0 /s | n/a |
+| Metric | Current | 1-min avg | 1-hour | 24-hour | Status |
+|---|---|---|---|---|---|
+| CPU usage (all 8 cores) | 0% | 0% (max 18%) | avg 0%, max 14% | avg 0%, max 20% | ✅ OK |
+| Memory usage | 39% | 38% | avg 38%, max 39% | avg 37%, max 40% (min 32%) | ✅ OK |
+| Memory used / total | 1.42 GiB / 3.63 GiB (1,521,020,928 / 3,897,774,080 bytes) | — | — | — | ✅ OK |
+| Memory free / freeable | 1.85 GiB (51%) / 0.36 GiB (10%) | — | — | — | ✅ OK |
+| Disk usage | 0% | 0% | 0% (max 0) | 0% (max 0) | ✅ OK (no local log disk) |
+| Sessions (IPv4) | 1,034 | avg 1,024 (max 1,043) | avg 1,148, max 1,793 | avg 1,052, max 1,981 (min 607) | ✅ OK |
+| Sessions (IPv6) | 10 | avg 9 (max 10) | avg 11, max 20 | avg 10, max 23 | ✅ OK |
+| Session setup rate (IPv4) | 0 /sec | avg 6 /sec (max 18) | avg 6 /sec, max 66 | avg 4 /sec, max 135 | ✅ OK |
+| Session setup rate (IPv6) | 0 /sec | avg 0 (max 4) | avg 0, max 5 | avg 0, max 8 | ✅ OK |
+| NPU-offloaded sessions | 368 | avg 359 (max 368) | avg 374, max 508 | avg 367, max 780 | ✅ OK |
+| NPU-offloaded sessions (IPv6) | 0 | 0 | 0 | 0 | ✅ OK |
+| NTurbo sessions | 25 | avg 25 (max 27) | avg 38, max 147 | avg 22, max 263 | ✅ OK |
+| NTurbo sessions (IPv6) | 0 | 0 | 0 | 0 | ✅ OK |
+| Disk log rate | 0 /sec | 0 | 0 | 0 | ✅ OK |
+| FortiAnalyzer log rate | 0 /sec | 0 | 0 | 0 | ✅ OK (no FAZ target) |
 
 ## Threshold review (>80%)
 
-No metric exceeded 80%. The highest sustained values were memory at 38-39%, CPU peaking at 19% over the last hour/24h window with all 8 cores currently reporting 100% idle, and session count peaking at 2,016 in 24 hours against a 1,078 instantaneous value. Setup-rate spikes (172/s peak in 24 h) are short bursts with no CPU or memory consequence.
+- **Nothing above 80%.** Highest reading of any counter in the last 24 h: memory 40% (still ~2.2 GiB free + freeable), CPU 20% peak, sessions 1,981.
+- CPU is effectively idle (0% across all 8 cores right now; 100% idle per core), with only brief spikes to 14–20%.
+- Memory is stable in the 32–40% band — no upward drift, so no leak indication.
+- Disk: 0% across all windows and `log_disk_status: not_available` — expected on the 80F (no local log disk); logs go to FortiCloud, and the FortiCloud log rate is flowing (avg ~14–20 events/sec, peak 123/sec).
+- Session load is modest and well within the 80F's capacity; IPv6 usage is minimal (10 sessions).
 
-## Notes
+## Notes / observations
 
-- **Memory detail:** free 1.86 GiB (1,992,949,760 bytes) plus 0.36 GiB (388,153,344 bytes) reclaimable/cache; no memory pressure and no sign of leak-driven growth (24 h min/max 38%/39%).
-- **Disk note:** the reported 0% disk is *not* an independent healthy-disk reading — disk logging is unavailable on this unit (`log_disk_status: not_available`, local disk `is_available: false`, 0 SSDs available, FortiAnalyzer disabled). Logs are forwarded to FortiCloud (enabled, 500 MB quota, 0 bytes currently used). There is therefore no local log-partition fill risk to monitor.
-- **Session mix:** roughly 45% of IPv4 sessions are NPU-offloaded (487 of 1,078) and 26 are NTurbo-accelerated, which is consistent with the near-zero CPU usage.
-- **Recommendation:** none required. Continue daily collection; only memory trend, CPU spikes sustained above 80%, or a session count approaching the 80F platform limit would warrant action.
+- ~36% of sessions are hardware-accelerated (368 NPU offload + 25 NTurbo out of 1,034).
+- Setup rate is bursty but low (avg 4–6 new sessions/sec, 24 h peak 135/sec) — normal home-lab traffic pattern.
+- No action required. Continue the daily check; flag if memory holds above 80%, CPU sustained above 80%, or the FortiCloud log rate drops to 0 (which would indicate a logging/connectivity problem rather than a load problem).
