@@ -25,6 +25,7 @@
 | NTurbo sessions (IPv6) | 0 | 0 | 0 | 0 | ✅ OK |
 | Disk log rate | 0 /sec | 0 | 0 | 0 | ✅ OK |
 | FortiAnalyzer log rate | 0 /sec | 0 | 0 | 0 | ✅ OK (no FAZ target) |
+| FortiCloud log rate | 25 /sec | avg 20 (max 34) | avg 17, max 55 | avg 14, max 123 | ✅ OK (logging to FortiCloud) |
 
 ## Threshold review (>80%)
 
