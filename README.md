@@ -4,32 +4,32 @@ Daily findings from [kagent](https://kagent.dev) agents running on **Agent Subst
 Every report below is written and committed by an agent from its sandbox; this page is rewritten each
 morning by the `agent-summary-digest` agent.
 
-## Today's highlights - 2026-11-28
+## Today's highlights - 2026-11-29
 
-**Bottom line:** 7 scheduled reports - 5 landed, 2 missing, 2 need action; the top item is still upgrading fw-maniak-hq from FortiOS **v7.4.11** to **7.4.13**, the only fix for four advisories up to CVSS 9.6.
+**Bottom line:** 7 scheduled reports - 6 landed, 1 missing, 2 need action; the top item is upgrading fw-maniak-hq from FortiOS **v7.4.11** to **7.4.13**, the only release fixing four advisories up to CVSS 9.6.
 
 ### Action needed
-- **fortiguard-cve** *(`latest.md` is the 11-27 run; today's 09:30 run never published)* - FortiOS **v7.4.11 (build 2878)** is inside the affected range `>=7.4.0 <=7.4.12` of 4 PSIRT advisories fixed only in **FortiOS 7.4.13**: CVE-2026-126254 (9.6, bgpd), CVE-2026-126253 (9.3, ospfd auth bypass), CVE-2026-126259 (9.0, unauthenticated HA command execution), CVE-2026-126255 (7.4, sshd path traversal). Interim: HA `password`/`encryption`/`authentication` + `psksecret`, restrict admin SSH/HTTPS, FMWP virtual patch "FG-VD-61445.0day." (db 26.082). [Details](reports/fortiguard-cve/latest.md)
-- **k8s-cve** - Argo CD **v3.5.3 -> v3.5.4**: CRITICAL CVE-2026-77459 (AppProject restrictions bypassed via PreDelete/PostDelete hooks) plus HIGH CVE-2026-55797 repo-server command injection - repo-server is reachable from Git data. Also flannel **v0.27.2 -> >=0.28.2** (CVE-2026-32241 cross-node RCE), CoreDNS **v1.12.3 -> >=1.14.7** (10 HIGH). [Details](reports/k8s-cve/latest.md)
-- **_status** - `redteam-posture` is absent a **ninth consecutive day** (no `reports/redteam-posture/` directory - check its 07:00 history and repo write access) and `fortiguard-cve` never ran today, leaving the FortiOS gap unchecked - re-run `fortigate-cve-watch`. Delete stray `reports/kagent-updates/2026-11-27.md`. [Audit](reports/_status/latest.md)
+- **fortiguard-cve** - FortiOS **v7.4.11 build 2878** is in `>=7.4.0 <=7.4.12` for 4 advisories fixed only in **7.4.13** (no 7.4.12): CVE-2026-126254 (9.6, bgpd), CVE-2026-126253 (9.3, ospfd), CVE-2026-126259 (9.0, HA), CVE-2026-126255 (7.4, sshd). Interim: HA `password`/`encryption`/`authentication`, IPS patch `FG-VD-61445.0day.` (db 26.082), limit SSH admin. [Details](reports/fortiguard-cve/latest.md)
+- **k8s-cve** - **Argo CD v3.5.3 -> v3.5.4**: CRITICAL CVE-2026-77459 (AppProject isolation bypass via PreDelete/PostDelete hooks) + HIGH CVE-2026-55797 repo-server command injection via a crafted SSH SOCKS5 URL. Then Talos v1.13.10 -> patched (containerd >= 2.2.10, CVE-2026-95839), CoreDNS v1.12.3 -> 1.14.7, flannel v0.27.2 -> 0.28.2 (CVE-2026-32241 cross-node RCE); kube-proxy v1.34.11 lags v1.36.4. [Details](reports/k8s-cve/latest.md)
+- **_status** - `redteam-posture` missing a **tenth straight day** (no directory) - check its 07:00 schedule and repo write access. [Audit](reports/_status/latest.md)
 
 ### Worth knowing
-- **kagent-updates** - Idle upstream since 11-27, but 10 new PRs in 36h; substrate **#192** is still `blocked`, so the non-`ate-system` installer bug stays live - keep the release in `ate-system`. [Details](reports/kagent-updates/latest.md)
-- **agentgateway-updates** - Zero merges for a third day, no release (v1.7.0), but 4 new PRs, all LLM-billing/auth: Realtime usage accounting (#4589), LiteLLM Vertex credential import (#4590), per-model tokenizers (#4586), docs fixes (#1625). [Details](reports/agentgateway-updates/latest.md)
-- **agentdesktop-updates** - Nothing to upgrade (v0.7.0, `main` at `2b5a7e5`); the agentgateway unblock is only reviewer time on **#289** (rebase-clean) then **#287**. Until they merge keep demos on an OIDC-signed-in device; token-enrolled VMs re-enrol once after #289. [Details](reports/agentdesktop-updates/latest.md)
-- **k8s-cve** - OSV cannot see the private platform images (`substrate-enterprise/*`, `kagent-enterprise-controller`, `solo-enterprise/*`) - ask those vendors for their SBOM/advisory feed. [Details](reports/k8s-cve/latest.md)
-- **fortigate-health** - HEALTHY: CPU 0% (20% 24h peak), memory 39%, 1,034 IPv4 sessions - nothing near 80%; 0% disk is expected on the 80F (logs go to FortiCloud). [Details](reports/fortigate-health/latest.md)
+- **kagent-updates** - Substrate **#192 still `blocked`**, so the non-`ate-system` installer bug stays live: keep the release in `ate-system` or set `--ateapi-address`. [Details](reports/kagent-updates/latest.md)
+- **kagent-updates** - Auth fixes in review: **#3824** (A2A/`/mcp` 401 sends `WWW-Authenticate: Bearer`), **#3825** (push Bearer needs a signing key); EgressPolicy `authentications[]` **#3762** needs a CRD re-apply. [Details](reports/kagent-updates/latest.md)
+- **agentgateway-updates** - Zero merges a fourth day, no release (v1.7.0); 19 draft-docs PRs all `action_required` (CI never ran). Breaking: default `agentgateway.user` becomes `jwt.email` -> `jwt.sub` -> API-key owner, not `apiKey.name` (#4430); `backendAuth` keeps sibling `credentials`, unknown fields rejected (#4514). Open **#4593**: webhook mask replies hit the 2 MiB limit - fail-closed rejected, **fail-open forwarded unmasked**. [Details](reports/agentgateway-updates/latest.md)
+- **agentdesktop-updates** - Nothing to upgrade (`main` `2b5a7e5`, omni-viper v0.7.0); new PR **#306** adds Helm `extraEnv`/`extraVolumes` for an internal CA. Gateway-credential pair **#289 -> #287** idle two days - keep demos on the OIDC sign-in path. [Details](reports/agentdesktop-updates/latest.md)
+- **k8s-cve** - OSV cannot see the private images (`substrate-enterprise/*`, `kagent-enterprise-controller`, `solo-enterprise/*`) - ask those vendors for SBOMs. [Details](reports/k8s-cve/latest.md)
 
 ### Report status
 | Report | Status | Verdict | Today | History |
 | --- | --- | --- | --- | --- |
 | [redteam-posture](https://github.com/sebbycorp/agent-summary/tree/main/reports) | MISSING | - | - | - |
-| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | Zero merges again, no release (v1.7.0); 4 new LLM-billing/auth PRs. | [2026-11-28](reports/agentgateway-updates/2026/2026-11-28.md) | [all](reports/agentgateway-updates/) |
-| [kagent-updates](reports/kagent-updates/latest.md) | WATCH | Idle upstream since 11-27, 10 new PRs in 36h; substrate #192 blocked, installer bug live. | [2026-11-28](reports/kagent-updates/2026/2026-11-28.md) | [all](reports/kagent-updates/) |
-| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | No merged PRs or release; gateway-credential unblock awaits #289 then #287. | [2026-11-28](reports/agentdesktop-updates/2026/2026-11-28.md) | [all](reports/agentdesktop-updates/) |
-| [fortigate-health](reports/fortigate-health/latest.md) | OK | HEALTHY - every counter far below the 80% threshold; nothing above 40% in 24h. | [2026-11-28](reports/fortigate-health/2026/2026-11-28.md) | [all](reports/fortigate-health/) |
-| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | Argo CD 3.5.3 (CRITICAL + HIGH), flannel 0.27.2 (HIGH RCE), CoreDNS 1.12.3 all have fixes. | [2026-11-28](reports/k8s-cve/2026/2026-11-28.md) | [all](reports/k8s-cve/) |
-| [fortiguard-cve](reports/fortiguard-cve/latest.md) | MISSING | - | - | [all](reports/fortiguard-cve/) |
+| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | Zero merges again, no release; 19 untested doc PRs, breaking user/backendAuth changes. | [2026-11-29](reports/agentgateway-updates/2026/2026-11-29.md) | [all](reports/agentgateway-updates/) |
+| [kagent-updates](reports/kagent-updates/latest.md) | WATCH | Idle upstream; two A2A/push-auth fixes in review, substrate #192 blocked, installer bug live. | [2026-11-29](reports/kagent-updates/2026/2026-11-29.md) | [all](reports/kagent-updates/) |
+| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | No merges or release; new #306 chart env/volumes; gateway-credential #289/#287 idle. | [2026-11-29](reports/agentdesktop-updates/2026/2026-11-29.md) | [all](reports/agentdesktop-updates/) |
+| [fortigate-health](reports/fortigate-health/latest.md) | OK | HEALTHY - nothing above 80%; worst 24 h reading memory 39%, CPU peak 19%. | [2026-11-29](reports/fortigate-health/2026/2026-11-29.md) | [all](reports/fortigate-health/) |
+| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | Argo CD 3.5.3 Critical/High, containerd 2.2.7, CoreDNS 1.12.3, Flannel 0.27.2 behind fixes. | [2026-11-29](reports/k8s-cve/2026/2026-11-29.md) | [all](reports/k8s-cve/) |
+| [fortiguard-cve](reports/fortiguard-cve/latest.md) | ACTION | FortiOS 7.4.11 in range of 4 advisories (3 CRITICAL); fixed only in 7.4.13 - plan upgrade. | [2026-11-29](reports/fortiguard-cve/2026/2026-11-29.md) | [all](reports/fortiguard-cve/) |
 
 Audit: [reports/_status/latest.md](reports/_status/latest.md) - Past digests: [reports/_digest/](reports/_digest/)
 
