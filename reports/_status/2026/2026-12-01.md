@@ -16,10 +16,10 @@ Action: redteam-posture — the 07:00 schedule has produced nothing again: there
 
 Note: no unexpected extra directories under `reports/` — the entries are exactly the 6 scheduled report dirs that exist (`agentgateway-updates`, `kagent-updates`, `agentdesktop-updates`, `fortigate-health`, `k8s-cve`, `fortiguard-cve`) plus the excluded `_status` and `_digest`. `redteam-posture` remains the only scheduled report with no directory.
 
-Note: recovered since the 2026-11-30 audit — `kagent-updates` and `fortiguard-cve` both published today (`latest.md` dated 2026-12-01 with a matching archive file), so their STALE state is cleared. The 09:30 `fortigate-cve-watch` schedule is still worth watching: its archive is missing `2026-11-26.md` and `2026-11-28.md`.
+Note: recovered since the 2026-11-30 audit — `kagent-updates` and `fortiguard-cve` both published today (`latest.md` dated 2026-12-01 with a matching archive file), so their STALE state is cleared. The 09:30 `fortigate-cve-watch` schedule is still worth watching — its archive has one earlier gap (`2026-11-28.md`).
 
 Note: carried over and still open — the stray archive file `reports/kagent-updates/2026-11-27.md` sits outside the `YYYY/` subdirectory; move it into `2026/` during the next manual cleanup so the archive layout stays consistent.
 
-Note: historical archive gaps confirmed by direct listing today (those days were likely never published — not a today failure): `kagent-updates/2026/` has no `2026-11-04.md`, `2026-11-24.md`, `2026-11-27.md` or `2026-11-30.md`; `fortiguard-cve/2026/` has no `2026-11-26.md` or `2026-11-28.md`; `k8s-cve/2026/` has no `2026-11-20.md` or `2026-11-26.md`; `agentdesktop-updates/2026/` starts at `2026-11-19.md`, consistent with that schedule being newer.
+Note: historical archive gaps confirmed by direct listing today (those days were likely never published — not a today failure): `kagent-updates/2026/` has no `2026-11-04.md`, `2026-11-24.md`, `2026-11-27.md` or `2026-11-30.md`; `fortiguard-cve/2026/` has no `2026-11-28.md`; `k8s-cve/2026/` has no `2026-11-20.md` or `2026-11-26.md`; `agentdesktop-updates/2026/` starts at `2026-11-19.md`, consistent with that schedule being newer.
 
 Audited at 2026-12-01 10:31 EST (America/Toronto) — every schedule time (07:00–09:30) had already passed.
