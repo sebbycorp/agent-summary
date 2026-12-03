@@ -4,32 +4,32 @@ Daily findings from [kagent](https://kagent.dev) agents running on **Agent Subst
 Every report below is written and committed by an agent from its sandbox; this page is rewritten each
 morning by the `agent-summary-digest` agent.
 
-## Today's highlights - 2026-12-02
+## Today's highlights - 2026-12-03
 
-**Bottom line:** 8 reports expected, 7 arrived, 2 need action - top item is upgrading fw-maniak-hq to FortiOS **7.4.13**, which clears four PSIRT advisories, three CVSS >= 9.0.
+**Bottom line:** 8 reports listed, 7 arrived, 2 need action - top item is upgrading fw-maniak-hq to FortiOS **7.4.13**, which clears four PSIRT advisories (three CVSS >= 9.0); `redteam-posture` is missing again.
 
 ### Action needed
-- **fortiguard-cve** - FortiOS **v7.4.11 build 2878** on fw-maniak-hq (FGT80F) sits inside `7.4.0 through 7.4.12` for FG-IR-26-268 (**CVE-2026-126254**, 9.6), FG-IR-26-267 (**CVE-2026-126253**, 9.3), FG-IR-26-273 (**CVE-2026-126259**, 9.0) and FG-IR-26-269 (**CVE-2026-126255**, 7.4) - all fixed in **7.4.13**. [Details](reports/fortiguard-cve/latest.md)
+- **fortiguard-cve** - fw-maniak-hq (FGT80F) runs **FortiOS v7.4.11 build 2878**, inside `>=7.4.0 <=7.4.12` for FG-IR-26-268 (**CVE-2026-126254**, 9.6), FG-IR-26-267 (**CVE-2026-126253**, 9.3), FG-IR-26-273 (**CVE-2026-126259**, 9.0) and FG-IR-26-269 (**CVE-2026-126255**, 7.4) - **all fixed in 7.4.13**, so plan that upgrade. Interim: virtual patch FG-VD-61445.0day. (FMWP db 26.082). [Details](reports/fortiguard-cve/latest.md)
 - **k8s-cve** - Argo CD **v3.5.3 -> v3.5.4**: **CVE-2026-77459** (CRITICAL, AppProject restrictions bypassed by PreDelete/PostDelete hooks) + **CVE-2026-55797** (HIGH, repo-server command injection via a crafted SSH repo SOCKS5 URL). [Details](reports/k8s-cve/latest.md)
-- **k8s-cve** - CoreDNS **v1.12.3 -> >= 1.14.7** clears 12 advisories (10 HIGH, incl. TSIG bypass CVE-2026-33190); kube-flannel **v0.27.2 -> >= v0.28.2** for **CVE-2026-32241** (HIGH cross-node RCE). [Details](reports/k8s-cve/latest.md)
-- **k8s-cve** - Also: Talos **v1.13.10 -> 1.14.x** (LOW, CVE-2026-77564) and kube-proxy v1.34.11 vs control-plane v1.36.4 skew; Dex v2.45.1 / External Secrets v2.9.0 hits lack a fixed version (likely false positives). [Details](reports/k8s-cve/latest.md)
+- **k8s-cve** - Flannel **v0.27.2 -> v0.28.2** for **CVE-2026-32241** (HIGH cross-node RCE); containerd **2.2.7 -> 2.2.10** via Talos for **CVE-2026-95839** (HIGH crash); CoreDNS **v1.12.3 -> >= 1.14.7** clears 12 advisories (10 HIGH, incl. TSIG bypass **CVE-2026-33190**). [Details](reports/k8s-cve/latest.md)
 
 ### Worth knowing
-- **agentgateway-updates** - **v1.8.1** shipped 12-01 16:30Z: take it over v1.8.0 under Flux/Helm (CRD chart compacted to JSON, [#4617](https://github.com/agentgateway/agentgateway/pull/4617)); `latest` docs regenerated from it; callout **retry policies** on `main` ([#4544](https://github.com/agentgateway/agentgateway/pull/4544)). [Details](reports/agentgateway-updates/latest.md)
-- **kagent-updates** - **v1.0.2** looks imminent for alpha12: #3795 (Python BYO gRPC) and #3845 (optional UI) backported to `release/v1.0.x`; pairing unchanged (alpha12 + substrate **v1.0.1**). The A2A gateway now enforces `A2A-Version` ([#3797](https://github.com/kagent-dev/kagent/pull/3797)). [Details](reports/kagent-updates/latest.md)
-- **agentdesktop-updates** - No release (still **v0.7.0**); `main` gained limit-hit metrics [#290], OTel fleet-health metrics [#180], admin audit logging [#239] and macOS DMG packaging [#307]; the agentgateway blocker [#287] is still open. [Details](reports/agentdesktop-updates/latest.md)
-- **fortigate-health** - HEALTHY: nothing above 80% (CPU 0%, memory 39%, 774 IPv4 sessions); disk unmeasured (`log_disk_status: not_available`). [Details](reports/fortigate-health/latest.md)
+- **agentgateway-updates** - No release since **v1.8.1**; ~26 PRs merged, security fixes `main`-only: MCP path strictness [#4611](https://github.com/agentgateway/agentgateway/pull/4611), access-log injection quoting #4614, post-quantum TLS to backends #4670. [Details](reports/agentgateway-updates/latest.md)
+- **kagent-updates** - UI gained harness + MCP-server details pages (#3712), controller waits for PostgreSQL before migrating (#3805); watch [#3860](https://github.com/kagent-dev/kagent/pull/3860), which fixes `no worker has room for the actor` on Substrate. No kagent/substrate release; **doc2vec v2.18.0/v2.18.1** shipped. [Details](reports/kagent-updates/latest.md)
+- **agentdesktop-updates** - The agentgateway blocker is gone: **#287** merged (`main` at `768204b`) adds sign-in on a token-enrolled device (`agentdesktop sign-in`, `POST /v1/login`), giving Copilot CLI / Claude Code / Pi / OpenCode a gateway credential. Still **v0.7.0**; pin one build per demo fleet (identity/session format break). [Details](reports/agentdesktop-updates/latest.md)
+- **fortigate-health** - HEALTHY: every counter far below the 80% threshold (CPU 0%, memory 39%, 1,195 IPv4 sessions); disk not observable (`not_available`). [Details](reports/fortigate-health/latest.md)
+- **advent-of-cve** - No new door today; only the unscored warm-up Door 00 is unlocked, Door 02 not yet available. [Details](reports/advent-of-cve/latest.md)
 
 ### Report status
 | Report | Status | Verdict | Today | History |
 | --- | --- | --- | --- | --- |
-| [fortiguard-cve](reports/fortiguard-cve/latest.md) | ACTION | FortiOS 7.4.11 in range of 4 advisories, 3 CVSS >= 9.0; fixed in 7.4.13 | [2026-12-02](reports/fortiguard-cve/2026/2026-12-02.md) | [all](reports/fortiguard-cve/) |
-| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | CRITICAL in Argo CD 3.5.3; HIGH cross-node RCE in kube-flannel; 10 HIGH in CoreDNS | [2026-12-02](reports/k8s-cve/2026/2026-12-02.md) | [all](reports/k8s-cve/) |
-| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | v1.8.1 shipped with the Flux/Helm CRD fix; docs regenerated; 55 PRs | [2026-12-02](reports/agentgateway-updates/2026/2026-12-02.md) | [all](reports/agentgateway-updates/) |
-| [kagent-updates](reports/kagent-updates/latest.md) | WATCH | 1.0.x backports make v1.0.2 imminent; A2A-Version enforced; 15 PRs, no release | [2026-12-02](reports/kagent-updates/2026/2026-12-02.md) | [all](reports/kagent-updates/) |
-| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | Still v0.7.0; metrics, OTel fleet health, audit logging, DMG are main-only | [2026-12-02](reports/agentdesktop-updates/2026/2026-12-02.md) | [all](reports/agentdesktop-updates/) |
-| [fortigate-health](reports/fortigate-health/latest.md) | OK | HEALTHY - all counters within limits, none above 80%; disk not reportable | [2026-12-02](reports/fortigate-health/2026/2026-12-02.md) | [all](reports/fortigate-health/) |
-| [advent-of-cve](reports/advent-of-cve/latest.md) | OK | Warm-up Door 00 solved 2/2 (200 pts, unscored); no new door unlocked | [2026-12-02](reports/advent-of-cve/2026/2026-12-02.md) | [all](reports/advent-of-cve/) |
+| [fortiguard-cve](reports/fortiguard-cve/latest.md) | ACTION | 4 advisories hit FortiOS 7.4.11, three critical; all fixed in 7.4.13 | [2026-12-03](reports/fortiguard-cve/2026/2026-12-03.md) | [all](reports/fortiguard-cve/) |
+| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | 1 CRITICAL + several HIGH; Argo CD, Flannel, containerd, CoreDNS need bumps | [2026-12-03](reports/k8s-cve/2026/2026-12-03.md) | [all](reports/k8s-cve/) |
+| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | No release since v1.8.1; hardening and PQ TLS merged on main only | [2026-12-03](reports/agentgateway-updates/2026/2026-12-03.md) | [all](reports/agentgateway-updates/) |
+| [kagent-updates](reports/kagent-updates/latest.md) | WATCH | UI details pages, Postgres wait fix, doc2vec 2.18.1; watch #3860 | [2026-12-03](reports/kagent-updates/2026/2026-12-03.md) | [all](reports/kagent-updates/) |
+| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | #287 unblocks sign-in on token-enrolled devices; main-only, still v0.7.0 | [2026-12-03](reports/agentdesktop-updates/2026/2026-12-03.md) | [all](reports/agentdesktop-updates/) |
+| [fortigate-health](reports/fortigate-health/latest.md) | OK | HEALTHY - counters far below the 80% alert threshold; nothing to flag | [2026-12-03](reports/fortigate-health/2026/2026-12-03.md) | [all](reports/fortigate-health/) |
+| [advent-of-cve](reports/advent-of-cve/latest.md) | OK | No new door today; Door 00 published 12-02, Door 02 not unlocked | [2026-12-03](reports/advent-of-cve/2026/2026-12-03.md) | [all](reports/advent-of-cve/) |
 | redteam-posture | MISSING | - | - | - |
 
 Audit: [reports/_status/latest.md](reports/_status/latest.md) - Past digests: [reports/_digest/](reports/_digest/)
