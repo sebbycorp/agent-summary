@@ -1,8 +1,8 @@
-# agentdesktop-updates - 2026-12-02
+# agentdesktop-updates - 2026-12-03
 
-**No release (still v0.7.0), but `main` moved a lot on 12-01: controller limit-hit metrics on a new `metricsListener` [#290], OTel fleet-health metrics [#180], admin audit logging [#239], macOS DMG + pre-release packaging [#307]/[#297] — 5 PRs merged, all in `agentdesktop`; the agentgateway blocker [#287] is still open.**
+**The agentgateway blocker is gone: [#287] merged 12-02 20:14Z — a user can now sign in on a *token-enrolled* device (`agentdesktop sign-in`, `POST /v1/login`, new `AttachUser`/`DetachUser` RPCs) and Copilot CLI / Claude Code / Pi / OpenCode get a gateway credential while the device keeps its identity. No release (still v0.7.0); 1 PR merged, `main` now at [`768204b`].**
 
-Window: 2026-12-01 → 2026-12-02 (from `latest.md`, dated 2026-12-01, which already covered the 11-30 merges [#289]/[#259]/[#306]). Repos: `agentdesktop` (pushed 12-02), `website` (unchanged since 2026-10-30). `main` HEAD = [`2383a5a`](https://github.com/agentdesktop-dev/agentdesktop/commit/2383a5ad811d407b747e39f454cda84529e97ac6); nothing landed 12-02.
+Window: 2026-12-02 → 2026-12-03 (from `latest.md`, dated 2026-12-02, which already covered the 12-01 merges [#180]/[#239]/[#290]/[#297]/[#307]). Repos: `agentdesktop` (pushed 12-03), `website` (unchanged since 2026-10-30, no releases).
 
 ## Releases
 
@@ -12,41 +12,36 @@ Window: 2026-12-01 → 2026-12-02 (from `latest.md`, dated 2026-12-01, which alr
 | agentdesktop | v0.6.0 | 2026-11-06 | Superseded (broken Rosetta arm64 PKG) | [v0.6.0](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.6.0) |
 | website | n/a | – | no releases | – |
 
-Nothing published in the window; no pre-release or draft newer than v0.7.0. Demo consequence: everything below is `main`-only — an omni-viper box on the 0.7.0 chart has no `/metrics`, no Audit page, no DMG. Cut a build from `main` at `2383a5a` if a demo needs them.
+Nothing published in the window, and no pre-release or draft newer than v0.7.0 — `list_releases` still ends at v0.7.0. So **everything below is `main`-only**: an omni-viper box on the 0.7.0 chart cannot sign a user in on a token-enrolled device at all. Build `main` at `768204b` for that demo.
 
 ## Highlights
 
-- **[#290] merged 12-01 15:06Z (@ilackarms) — the controller exports Prometheus metrics.** New optional `metricsListener` (`listen` + `limits`) serves `GET /metrics`; `agentdesktop_limit_hits_total` is labelled by listener (`fleet`, `admin`, **`gateway`**, `metrics`), limit and outcome, and `agentdesktop_connections` compares to each listener's `maxConnections`. Before this, a limit from #237 left only a throttled log line. Helm gains `metricsListener.enabled` (port, `<release>-metrics` Service, NetworkPolicy). Without it, all recording is a no-op. Demo angle: scrape it live to prove the gateway listener isn't throttled.
-- **[#180] merged 12-01 21:39Z (@devmittal02) — fleet health is scrape-able, closes #183** on [#290]'s `Telemetry`: `agentdesktop_devices` (by OS, agent version, config state, last-seen), `agentdesktop_config_revision`, `agentdesktop_inventory_items`, device streams/messages, telemetry events. Device/revision/inventory come from a 30 s DB snapshot; an OTLP endpoint in the standard `OTEL_*` env turns on push with no new config field. A test asserts hostnames, users, device IDs and MCP/tool names never appear. Caveats: `metricsListen` was dropped in the rebase onto #290, and the author did not test an end-to-end scrape or OTLP push.
-- **[#239] merged 12-01 19:52Z (@yuval-k) — admin audit logging (item A5).** New controller `audit` module with Postgres/SQLite migrations; `management` records actions, denials and unchecked mutations, `Auth` middleware logs events with the client's network address, and the UI gains an `AuditView`. Config schema adds trusted-proxy / `X-Forwarded-For` settings — mis-set behind a load balancer and audit rows name the proxy. Yesterday's best unshipped enterprise story is on `main`.
-- **[#307] merged 12-01 17:02Z / [#297] 17:56Z (@peterj) — packaging.** Releases will ship a notarized **DMG** (`agentdesktop-macos-<arch>.dmg`, holding `Install Agent Desktop.pkg`) beside the PKG; it wraps the PKG, not the bare `.app`, so it still performs the system install (LaunchDaemon, `agentdesktop` group, `/etc/agentdesktop`). [#297] adds `--build-only`/`--bundle-only` macOS modes (sign the `.app` before the PKG) and makes WiX use the numeric version when the app version has a pre-release suffix — so `-rc1` MSIs can now be produced. Artefacts appear only from the *next* release; clears the gap flagged against [#297] yesterday.
-- **agentgateway: still gated on [#287].** Updated 12-02 06:37Z by @ibalat (head `1eadd90`, +3032/−684 over 37 files), based on `main` at `762b116`, `mergeable_state: dirty`. It is what makes Copilot CLI / Claude Code / Pi / OpenCode through agentgateway work on a **token-enrolled** device: `AttachUser(id_token)`/`DetachUser` protos, `POST /v1/login` (`agentdesktop sign-in`), `POST /v1/logout`, `GET /v1/enrollment` gaining `user: signedOut | awaitingAuthentication | signedIn`, gateway credentials tagged per sign-in, and a rejected refresh token signing the user out while the device stays enrolled. Linux + macOS end-to-end runs reported; rebased onto [#289]'s `PERMISSION_DENIED` semantics. **Demo rule unchanged: enroll via the OIDC sign-in path, not a token file.**
-- **No gateway-plumbing changes in the window** — the only gateway-adjacent work is [#290]'s `gateway` label. Open queue churned 12-01→12-02: new [#311] (don't reopen the browser on enrollment retries), [#280] DB-backed daemon config, [#288] shared browser sign-in across gateway credential requests, drafts [#285] and [#308].
+- **agentgateway is unblocked on token-enrolled devices — [#287]** (@ibalat, merge [`768204b`](https://github.com/agentdesktop-dev/agentdesktop/commit/768204ba9016ed9ab22060db279c70ff3d60bc3c)). Before this, a device enrolled from an enrollment token had no user, so `GetLlmGatewayCredential` returned `FAILED_PRECONDITION` ("sign in to use the LLM gateway") and every harness behind agentgateway failed. Now: `POST /v1/login` (CLI `agentdesktop sign-in`) runs the same OIDC browser or device-authorization flow as enrollment and returns the URL/user code; the daemon then calls `AttachUser(id_token)` over mTLS with the access token as Bearer; `GET /v1/enrollment` stays `enrolled` and adds `user: signedOut | awaitingAuthentication | signedIn`. Sign-out (`agentdesktop sign-out`, `POST /v1/logout`) calls the new `DetachUser` and **keeps the device enrolled** — it no longer re-enrols under a new key, which was the behaviour [#267] flagged.
+- **Controller enforces who the gateway credential is for.** `gateway_credential_user` requires the bearer access token to match the stored signed-in user (`PERMISSION_DENIED` for another user's token, `UNAUTHENTICATED` when the IdP rejects it, `FAILED_PRECONDITION` when nobody is signed in). A browser sign-in's ID-token nonce must be the SHA-256 of the device certificate's SPKI, so a sign-in made for another key can't attach. `Connect`, `RenewDeviceCertificate` and `GetDeviceUsage` still take the certificate alone — **the device keeps reporting after the user's session ends**, so fleet visibility doesn't go dark on sign-out. Demo angle: `sign-in` → four harnesses reach the gateway → `sign-out` → device ID survives, credential refused.
+- **API/config changes to watch.** `crates/proto/proto/fleet.proto` gains `AttachUser`/`DetachUser`; both are added to `fleet_limits` as `RpcClass::Device` (they count against device limits). `EnrollmentStatus` gains `user`, and its string values are now constants. **`controller.enrollmentTokenPath` can now be combined with `deviceAuthorization`** — the old config error was removed, and `deviceAuthorization` then selects how the user signs in afterwards (`schema/daemon-config.json` regenerated).
+- **Breaking to downgrade: the OIDC session moved out of `identity.json`.** New `crates/agent/src/session.rs` (977 lines) + a separate `session.json` in the state dir; `identity.json` now stores device ID, certificate and *how it enrolled* (`userSignIn` | `enrollmentToken`), and legacy files are migrated on first load. Docs state plainly: "An earlier version cannot read the new `identity.json`; after a downgrade the device enrolls again" — **pin one build per demo fleet**. Gateway credential caching is tagged by device ID **+ sign-in ID**, so another user's sign-in never reuses a cached token. A rejected refresh token signs the user out (best-effort `DetachUser`) and keeps the device.
+- **Shared devices now show the right human.** Controller UI labels a token-enrolled device's user "Signed-in user", not "Enrolled by" (`DeviceTable.tsx`, `DeviceView.tsx`), and `database.set_device_user` replaces whoever signed in last. Desktop app status page gains the User row with Sign in / Sign out. Expect one device record and the most recent user in demos — not a per-user device list (that's still [#285], draft).
+- **Open queue churned, nothing else merged.** [#311] (@peterj, updated 12-03) stops a new browser tab per enrollment-retry timeout; [#280] (@peterj, updated 12-02) adds DB-backed daemon config editing with revision history and a YAML editor. Dependabot opened 9 PRs overnight 12-03 ([#312]–[#320]: rust 1.100 images, node/debian images, cosign-installer, install-action, `notify` 8→9 major, tauri 2.13, vite 8.4).
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged |
 |---|---|---|---|---|
-| agentdesktop | [#180](https://github.com/agentdesktop-dev/agentdesktop/pull/180) | feat(controller): fleet metrics with the OpenTelemetry SDK (closes #183) | @devmittal02 | 2026-12-01 |
-| agentdesktop | [#239](https://github.com/agentdesktop-dev/agentdesktop/pull/239) | Implement admin audit logging (item A5) | @yuval-k | 2026-12-01 |
-| agentdesktop | [#290](https://github.com/agentdesktop-dev/agentdesktop/pull/290) | feat(controller): count limit hits and serve them on a metrics listener | @ilackarms | 2026-12-01 |
-| agentdesktop | [#297](https://github.com/agentdesktop-dev/agentdesktop/pull/297) | support split macOS packaging and pre-release MSI versions | @peterj | 2026-12-01 |
-| agentdesktop | [#307](https://github.com/agentdesktop-dev/agentdesktop/pull/307) | feat(macos): publish a notarized DMG wrapping the release PKG | @peterj | 2026-12-01 |
+| agentdesktop | [#287](https://github.com/agentdesktop-dev/agentdesktop/pull/287) | feat(enrollment): sign a user in on a token-enrolled device (AttachUser) | @ibalat | 2026-12-02 |
 
-All five merged 2026-12-01 between 15:06Z and 21:39Z; merge commits include [`7a145e8`](https://github.com/agentdesktop-dev/agentdesktop/commit/7a145e8c8cb59dfbcff5734a0933a9c4adb834a0) ([#290]) and [`2383a5a`](https://github.com/agentdesktop-dev/agentdesktop/commit/2383a5ad811d407b747e39f454cda84529e97ac6) ([#180], now `main` HEAD).
-
-`website`: **None in window** (no pushes since 2026-10-30, no releases).
+`website`: **None in window** (no pushes since 2026-10-30, no releases). No other commits on `main` in the window — `list_commits` since 12-02 returns only [`768204b`](https://github.com/agentdesktop-dev/agentdesktop/commit/768204ba9016ed9ab22060db279c70ff3d60bc3c), so `768204b` is `main` HEAD.
 
 ## Watch list
 
-- **[#287]** — test the instant it merges: token-enroll → `agentdesktop sign-in` → confirm Copilot CLI, Claude Code, Pi and OpenCode all reach agentgateway → `sign-out` → device keeps its ID but the credential is refused. Also check the app's status page and the controller's "Signed-in user" vs "Enrolled by" labelling.
-- **Metrics rollout on omni-viper** — build ≥ `2383a5a`, set `metricsListener`, scrape `/metrics`, then set an OTLP endpoint in the env and verify push. Both [#290] and [#180] are `main`-only; the 0.7.0 chart has neither.
-- **[#239] audit** — set the new trusted-proxy / `X-Forwarded-For` config before trusting recorded addresses; per-agent (harness-level) audits are still only in **[#63]**. Together they are the compliance story.
-- **Packaging** — [#307]/[#297] affect the *next* release only; keep PKG for MDM today, and verify the DMG really runs the system install before demoing it to an MDM audience.
-- **Still open:** [#280] DB-backed daemon config, [#288] shared gateway sign-in across credential requests (pairs with [#287]), [#285] removing inactive devices (draft), [#311] enrollment browser retries (new 12-02), [#308] goose discovery (draft, mac-only), [#203] sandboxed launches, [#196]/[#257] Pi-for-one-user and Muse Code.
+- **Test [#287] on omni-viper first, end to end**: build ≥ `768204b` → token-enroll → `agentdesktop sign-in` → confirm Copilot CLI, Claude Code, Pi and OpenCode all get a credential through agentgateway → `sign-out` → device keeps its ID, credential refused → kill the refresh token at the IdP and confirm the device stays enrolled and still reports to the controller. Author ran Linux (headless, device auth) and macOS (user-mode, browser flow) end to end; nothing shipped in a release yet.
+- **Protocol skew** — `AttachUser`/`DetachUser` are new in `fleet.proto`; an old agent against a new controller (or a downgrade) is the thing to watch, alongside the `identity.json`/`session.json` format break. Do not mix agent builds across a fleet.
+- **Credential-cache tagging** — the 60 s proxy cache key now includes the sign-in ID; worth checking on a shared machine where two users sign in back to back.
+- **Still open, unchanged:** [#311] enrollment browser retries, [#280] DB-backed daemon config, [#288] shared gateway sign-in across credential requests (pairs with [#287]), [#63] per-agent audits (compliance story with 12-01's [#239]), [#203] sandboxed launches, [#308] goose discovery (draft, mac-only), [#285] removing inactive devices (draft), [#196]/[#257] Pi-for-one-user and Muse Code.
 
 <!-- links -->
+[#320]: https://github.com/agentdesktop-dev/agentdesktop/pull/320
 [#311]: https://github.com/agentdesktop-dev/agentdesktop/pull/311
+[#308]: https://github.com/agentdesktop-dev/agentdesktop/pull/308
 [#307]: https://github.com/agentdesktop-dev/agentdesktop/pull/307
 [#297]: https://github.com/agentdesktop-dev/agentdesktop/pull/297
 [#290]: https://github.com/agentdesktop-dev/agentdesktop/pull/290
@@ -55,7 +50,7 @@ All five merged 2026-12-01 between 15:06Z and 21:39Z; merge commits include [`7a
 [#287]: https://github.com/agentdesktop-dev/agentdesktop/pull/287
 [#285]: https://github.com/agentdesktop-dev/agentdesktop/pull/285
 [#280]: https://github.com/agentdesktop-dev/agentdesktop/pull/280
-[#259]: https://github.com/agentdesktop-dev/agentdesktop/pull/259
+[#267]: https://github.com/agentdesktop-dev/agentdesktop/pull/267
 [#257]: https://github.com/agentdesktop-dev/agentdesktop/pull/257
 [#239]: https://github.com/agentdesktop-dev/agentdesktop/pull/239
 [#203]: https://github.com/agentdesktop-dev/agentdesktop/pull/203
