@@ -1,67 +1,65 @@
-# fortiguard-cve - 2026-12-02
+# fortiguard-cve - 2026-12-03
 
-**Verdict: ACTION NEEDED** - FortiOS 7.4.11 build 2878 on **fw-maniak-hq** (FGT80F, serial FGT80FTK22061709) is inside the affected range (`7.4.0 through 7.4.12`) of four Fortinet PSIRT advisories published 2026-11-10, three of them CVSS >= 9.0. Fixed release for the 7.4 branch is **7.4.13**.
+**Verdict: ACTION NEEDED — 4 FortiOS advisories published in the last 30 days (3 of them critical: CVSS 9.6 / 9.3 / 9.0) affect FortiOS 7.4.11 and are all fixed in 7.4.13; plan an upgrade of fw-maniak-hq to 7.4.13+.**
 
-## Asset under watch
+## Device facts (read-only, via fg_system_status)
 
-| Item | Value | Source |
-|---|---|---|
-| Hostname | fw-maniak-hq | fg_system_status |
-| Model | FortiGate 80F (FGT80F) | fg_system_status |
-| Serial | FGT80FTK22061709 | fg_system_status |
-| FortiOS | **v7.4.11 build 2878** | fg_system_status |
-| VDOM | root | fg_system_status |
-| Load | CPU ~100% idle, mem ~1.52 GB / 3.90 GB used | fg_system_status |
-| FortiAP firmware | n/a - no FortiAP models/versions were provided in the run context, and the PSIRT feed published zero FortiAP / FortiWiFi / FortiProxy items today, so no FortiAP exposure could be assessed | ir.xml |
+| Field | Value |
+|---|---|
+| Hostname | fw-maniak-hq |
+| Model | FortiGate 80F (FGT80F) |
+| Serial | FGT80FTK22061709 |
+| FortiOS | v7.4.11 (build 2878) |
+| vDOM checked | root |
+| Load at check time | CPU ~100% idle, memory ~1.5 GB / 3.9 GB used |
+| FortiAP firmware | Not supplied in this run's context — no FortiAP/FP2xx advisories appeared in the feed window either |
 
-## PSIRT advisories from the last 30 days (2026-11-02 to 2026-12-02) naming FortiOS / FortiGate / FortiAP / FortiProxy
+Feeds fetched this session (both reachable, HTTP 200):
+- `https://filestore.fortinet.com/fortiguard/rss/ir.xml` — PSIRT advisories, 50 items, feed built Thu 03 Dec 2026 14:15:09 +0000
+- `https://filestore.fortinet.com/fortiguard/rss/outbreakalert.xml` — Outbreak Alerts, 20 items (page https://fortiguard.fortinet.com/outbreak-alert)
 
-| Date (pub) | Advisory id | CVE ids | Product | Affects 7.4.11? | Link |
+Window evaluated: 2026-11-03 → 2026-12-03 (last 30 days). The IR feed only reaches back to 2026-10-26, so the 30-day window is fully covered by the fetched data; items published before 2026-11-03 are flagged as outside-window below. Affected-version verdicts were taken from each advisory's CSAF JSON (`product_status.known_affected` / `known_not_affected`, fetched from filestore.fortinet.com), not guessed.
+
+## FortiOS / FortiGate items in the last 30 days
+
+| Date | Advisory id | CVE id(s) | Product (as stated) | CVSSv3 | Affects 7.4.11? | Link |
+|---|---|---|---|---|---|---|
+| 2026-11-10 | FG-IR-26-268 | CVE-2026-126254 | FortiOS + FortiSASE bgp daemon (Numeric Truncation Error, CWE-197) | 9.6 CRITICAL | **YES** — CSAF affected `FortiOS >=7.4.0 <=7.4.12`; fixed 7.4.13 | https://fortiguard.fortinet.com/psirt/FG-IR-26-268 |
+| 2026-11-10 | FG-IR-26-267 | CVE-2026-126253 | FortiOS + FortiSASE ospf daemon (Authentication Bypass by Primary Weakness, CWE-305) | 9.3 CRITICAL | **YES** — CSAF affected `FortiOS >=7.4.0 <=7.4.12`; fixed 7.4.13 | https://fortiguard.fortinet.com/psirt/FG-IR-26-267 |
+| 2026-11-10 | FG-IR-26-273 | CVE-2026-126259 | FortiOS HA / FGSP + standalone-config-sync / autoscale (Missing Authentication for Critical Function, CWE-306) | 9.0 CRITICAL | **YES** — CSAF affected `FortiOS >=7.4.0 <=7.4.12`; fixed 7.4.13 | https://fortiguard.fortinet.com/psirt/FG-IR-26-273 |
+| 2026-11-10 | FG-IR-26-269 | CVE-2026-126255 | FortiOS + FortiSASE + FortiPAM ssh daemon (path traversal, unauth auth bypass via crafted credentials) | 7.4 HIGH | **YES** — CSAF affected `FortiOS >=7.4.0 <=7.4.12`; fixed 7.4.13 | https://fortiguard.fortinet.com/psirt/FG-IR-26-269 |
+| 2026-11-10 | FG-IR-26-193 | CVE-2026-121528 | FortiOS SSL-VPN (Improper Certificate Validation, CWE-295 → MitM on SSL-VPN web portal ↔ backend) | 7.7 HIGH | **NO** — CSAF affected `FortiOS >=7.4.0 <=7.4.9`, fixed in FortiOS 7.4.10; we run 7.4.11 | https://fortiguard.fortinet.com/psirt/FG-IR-26-193 |
+| 2026-11-10 | FG-IR-26-195 | CVE-2026-121530 | FortiOS Remote RADIUS admin two-factor (TFA) auth (Improper Authentication, CWE-287) | 5.9 MEDIUM | **NO** — CSAF affected only `FortiOS >=7.6.0 <=7.6.6`; remediation states "FortiOS 7.4: Not Applicable" | https://fortiguard.fortinet.com/psirt/FG-IR-26-195 |
+| 2026-11-10 | FG-IR-26-225 | CVE-2026-126180 | FortiManager / FortiManager Cloud template engine — low-priv Device Manager admin can obtain **super admin on managed FortiGates** | 8.4 HIGH | **NO (indirect: check)** — CSAF lists only FortiManager / FortiManager Cloud, no FortiOS product entry. Relevant only if this FortiGate is managed by a FortiManager; then the FortiManager (7.4.0–7.4.11 affected, fix 7.4.12) is the exposure, not the FortiGate | https://fortiguard.fortinet.com/psirt/FG-IR-26-225 |
+
+No FortiAP (FP1xx/FP2xx) or FortiProxy SSL-VPN advisories appeared in the feed during this window.
+
+## Third-party component advisories in the window (no FortiOS product tree — check advisory)
+
+| Date | Advisory id | CVE id(s) | Product | Affects 7.4.11? | Link |
 |---|---|---|---|---|---|
-| 2026-11-10 (rev 11-16) | FG-IR-26-273 - Unauthenticated adjacent command execution via HA, CVSS 9.0 | CVE-2026-126259 | FortiOS (HA FGSP + standalone-config-sync / autoscale) | **yes** - 7.4.0-7.4.12 affected, fixed in 7.4.13 | https://fortiguard.fortinet.com/psirt/FG-IR-26-273 |
-| 2026-11-10 (rev 11-13) | FG-IR-26-268 - Numeric truncation error in bgp daemon, CVSS 9.6 | CVE-2026-126254 | FortiOS, FortiSASE | **yes** - 7.4.0-7.4.12 affected, fixed in 7.4.13 | https://fortiguard.fortinet.com/psirt/FG-IR-26-268 |
-| 2026-11-10 | FG-IR-26-267 - Authentication bypass by primary weakness in ospf daemon, CVSS 9.3 | CVE-2026-126253 | FortiOS, FortiSASE | **yes** - 7.4.0-7.4.12 affected, fixed in 7.4.13 | https://fortiguard.fortinet.com/psirt/FG-IR-26-267 |
-| 2026-11-10 | FG-IR-26-269 - Path traversal (CWE-24) in sshd, auth bypass via crafted credentials, CVSS 7.4 | CVE-2026-126255 | FortiOS, FortiSASE, FortiPAM | **yes** - 7.4.0-7.4.12 affected, fixed in 7.4.13 | https://fortiguard.fortinet.com/psirt/FG-IR-26-269 |
-| 2026-11-10 (rev 11-12) | FG-IR-26-193 - SSLVPN improper certificate validation (SSL-VPN web portal to backend MITM), CVSS 7.7 | CVE-2026-121528 | FortiOS SSL-VPN | **no** - 7.4 affected only through 7.4.9, fixed in 7.4.10; 7.4.11 is patched | https://fortiguard.fortinet.com/psirt/FG-IR-26-193 |
-| 2026-11-10 | FG-IR-26-195 - Broken access control in Remote RADIUS admin two-factor auth, CVSS 5.9 | CVE-2026-121530 | FortiOS (admin RADIUS TFA) | **no** - advisory lists 7.6.0-7.6.6 only; FortiOS 7.4 explicitly "Not affected" | https://fortiguard.fortinet.com/psirt/FG-IR-26-195 |
-| 2026-11-10 | FG-IR-26-225 - Template-engine injection (CWE-1336), low-priv Device Manager admin gains super admin on managed FortiGates, CVSS 8.4 | CVE-2026-126180 | FortiManager / FortiManager Cloud (victim: managed FortiGate) | check advisory - FortiGate is the victim; exposure depends on whether fw-maniak-hq is FortiManager-managed (FortiManager 7.4.0-7.4.11 affected) | https://fortiguard.fortinet.com/psirt/FG-IR-26-225 |
-| 2026-11-10 | FG-IR-26-275 - FGFM improper authorization, code/command execution before registration password verified, CVSS 9.0 | CVE-2026-126261 | FortiManager FGFM (FGFM port reachable from managed FortiGates) | check advisory - no FortiOS version listed; relevant only if the FGFM port is reachable from untrusted networks | https://fortiguard.fortinet.com/psirt/FG-IR-26-275 |
+| 2026-11-20 | FG-IR-26-279 | CVE-2026-123007, -123633, -121810, -123634, -113425, -118899 (high); -120967, -120993, -125283, -123640 (medium) | NGINX OSS only — advisory states fixed in NGINX OSS 1.30.7 stable / 1.31.9 mainline and "None of Fortinet products use NGINX Plus" | **check advisory** — CSAF `product_tree.branches` is empty (no FortiOS entry), so no FortiOS version list to match | https://fortiguard.fortinet.com/psirt/FG-IR-26-279 |
+| 2026-11-02 | FG-IR-26-188 | CVE-2026-98432 (TCP/IPv4 inet_opt/ireq_opt UAF, CVSS 9.8) | Linux kernel RCE | **check advisory** — CSAF `product_tree.branches` empty; FortiOS uses a modified kernel, so confirm against the advisory page | https://fortiguard.fortinet.com/psirt/FG-IR-26-188 |
+| 2026-10-26 (revised 2026-11-19) | FG-IR-26-187 | CVE-2026-105482, -105483, -106069, -111497 (high); -105481, -106072, -106074 (medium); -106070, -106071, -106073 (low) | Node.js ("Node2Shell"); -111497 is the Brotli decoder OOB write | **check advisory** — original publication is outside the 30-day window (rev. note 2026-11-19 is inside); CSAF product tree empty | https://fortiguard.fortinet.com/psirt/FG-IR-26-187 |
 
-Determination basis: the RSS description names the product but not the version range, so each 7.4 verdict was read from the advisory's own "Version Affected / Solution" table plus the CVRF `Known Affected` product list (`FortiOS-7.4.0` ... `FortiOS-7.4.12` for the four "yes" rows; no `FortiOS-7.4.x` product IDs at all in FG-IR-26-195).
+## Outbreak Alerts reviewed (last 30 days) — none are about Fortinet products
 
-## Outbreak Alerts in the last 30 days - Fortinet-related
+| Date | Alert | Product concerned | Relevance to fw-maniak-hq | Link |
+|---|---|---|---|---|
+| 2026-11-19 | PHP2Shell Remote Code Execution Vulnerabilities | PHP applications/servers (FortiGuard Labs monitoring note only) | No FortiOS/FortiGate/FortiAP/FortiProxy exposure stated | https://fortiguard.fortinet.com/outbreak-alert/php2shell |
+| 2026-11-18 | Refrigeration Control Systems Attack | Danfoss AK-SM/AK-SC, Copeland/Dixell XWEB ICS | Not Fortinet — relevant only as IPS/segmentation guidance for reachable ICS | https://fortiguard.fortinet.com/outbreak-alert/refrigeration-control-systems-attack |
+| 2026-10-27 | Node2Shell Remote Code Execution | Node.js / Brotli (CVE-2026-111497) | Not Fortinet; 37 days old (outside window, listed for context with FG-IR-26-187 above) | https://fortiguard.fortinet.com/outbreak-alert/node2shell |
 
-**None.** The Outbreak Alerts feed (fetched 2026-12-02) contains no Fortinet-product alert inside the window. The three alerts published in the window are all third-party software/hardware, listed for awareness only; none affects FortiOS 7.4.11:
+All other alerts in the feed (Atlassian, GitLab, Orkes, QuickFox, WP2Shell, PAN-OS, Joomla, Ivanti, Langflow, HTTP/2 Bomb, NetScaler, Cisco ASA/FTD, SmarterMail, Iran-linked, Interlock, Annual Report 2025) are third-party or pre-window items and do not name FortiOS/FortiGate/FortiAP/FortiProxy.
 
-| Date | Alert | CVE ids | Product | Affects 7.4.11? | Link |
-|---|---|---|---|---|---|
-| 2026-12-01 | React2Shell Remote Code Execution | not stated in feed | React Server Components / Next.js (Flight protocol) | no - not a Fortinet product | https://fortiguard.fortinet.com/outbreak-alert/react2shell-rce |
-| 2026-11-19 | PHP2Shell Remote Code Execution Vulnerabilities | not stated in feed | PHP applications | no - not a Fortinet product | https://fortiguard.fortinet.com/outbreak-alert/php2shell |
-| 2026-11-18 | Refrigeration Control Systems Attack | not stated in feed | Danfoss AK-SM / AK-SC, Copeland XWEB, Dixell XWEB ICS | no - not a Fortinet product | https://fortiguard.fortinet.com/outbreak-alert/refrigeration-control-systems-attack |
+## Recommended actions (human decides — this run is read-only, nothing was changed)
 
-(Next most recent alert, "Node2Shell Remote Code Execution" dated 2026-10-27, falls outside the 30-day window.)
+1. **Plan a maintenance window for FortiOS 7.4.11 → 7.4.13** — it clears all four affected FortiOS advisories at once (FG-IR-26-268 BGP 9.6, FG-IR-26-267 OSPF 9.3, FG-IR-26-273 HA 9.0, FG-IR-26-269 sshd 7.4).
+2. **Interim mitigations until upgrade:**
+   - FG-IR-26-273 (HA): keep the HA/FGSP L2 segment trusted and isolated; per the advisory, on fixed versions set `config system ha` `set password`/`set encryption enable`/`set authentication enable`, plus `config system standalone-cluster` and `config system autoscale` PSK settings if those features are used. A **virtual patch is available: `FG-VD-61445.0day.` in FMWP db update 26.082** — confirm the IPS/FortGuard signature package on this unit is at or past that update.
+   - FG-IR-26-267/268 (OSPF/BGP): restrict BGP/OSPF peering to authenticated, trusted neighbours (set neighbour passwords), and make sure routing/control-plane access is not reachable from untrusted interfaces.
+   - FG-IR-26-269 (sshd): if SSH admin is exposed, restrict `admin ssh` access to management IPs / out-of-band network.
+3. If this FortiGate is enrolled in a FortiManager, patch the FortiManager to 7.4.12+ (FG-IR-26-225 / FG-IR-26-275 are FortiManager-side but grant super-admin on managed FortiGates / code execution on the FGFM port).
+4. Confirm FortiAP firmware versions with the managed-FortiAP list before the next run — no FortiAP advisory appeared this window, but no firmware version was provided to compare against.
 
-## Feed items excluded (not applicable to this FortiGate)
-
-The IR feed's 50 items include a large 2026-11-10 batch whose text names other products only (FortiManager, FortiAnalyzer / FortiAnalyzer Cloud, FortiMail, FortiAuthenticator, FortiSASE-only or third-party components), e.g. FG-IR-26-247, FG-IR-26-246, FG-IR-26-221, FG-IR-26-271, FG-IR-26-235/208/204/211/228/244, FG-IR-26-232/223/230/227/237/199/236/205/250/239/218/249/220/198/197/241/196/233/256/216/266/255/224/210, plus third-party/component advisories FG-IR-26-278 (Java4Shell, CVE-2026-114938), FG-IR-26-279 (NGINX OSS, CVE-2026-123007 / 123633 / 121810 / 123634 / 113425 / 118899 / 120967 / 120993 / 125283 / 123640), FG-IR-26-188 (Linux kernel RCE, CVE-2026-98432) and FG-IR-26-187 (Node2Shell, CVE-2026-105482 / 105483 / 106069 / 111497 / 105481 / 106072 / 106074 / 106070 / 106071 / 106073). Zero feed items mention FortiAP, FortiWiFi, FortiProxy or FortiClient.
-
-## Recommended follow-up (this agent is read-only - nothing was changed on the firewall)
-
-1. Plan an upgrade of fw-maniak-hq from **7.4.11 to 7.4.13** (or later; use https://docs.fortinet.com/upgrade-tool). This clears FG-IR-26-267, -268, -269 and -273 in one step.
-2. Until patched, harden HA per FG-IR-26-273 guidance: `config system ha` -> `set password <secret>`, `set encryption enable`, `set authentication enable`; for standalone-config-sync with FGSP peers also `config system standalone-cluster` -> `set encryption enable`, `set psksecret <secret>`; for autoscale `config system autoscale` -> `set psksecret <secret>`. A Fortinet virtual patch ("FG-VD-61445.0day.", FMWP db update 26.082) exists for this CVE - confirm the IPS/FGFM security signature package is current.
-3. Limit exposure of BGP peers (FG-IR-26-268), OSPF neighbours (FG-IR-26-267) and the SSH admin listener (FG-IR-26-269) to trusted networks only.
-4. If fw-maniak-hq is FortiManager-managed, patch FortiManager (FG-IR-26-225, FG-IR-26-275) and restrict FGFM (tcp/541) reachability.
-5. SSL-VPN portal certificate validation (FG-IR-26-193) and admin RADIUS 2FA (FG-IR-26-195) need no action on 7.4.11.
-
-## Feed fetch log (this session, BusyBox wget - no curl available)
-
-| Feed | URL | Result |
-|---|---|---|
-| FortiGuard IR / PSIRT advisories | https://filestore.fortinet.com/fortiguard/rss/ir.xml | OK - 50 items, lastBuildDate Wed, 02 Dec 2026 14:15:09 +0000 |
-| Outbreak Alerts | https://filestore.fortinet.com/fortiguard/rss/outbreakalert.xml | OK - 20 items |
-| Per-advisory CVRF documents | https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-... | OK (9 advisories fetched) |
-| Advisory pages (affected-version tables) | https://fortiguard.fortinet.com/psirt/FG-IR-26-... | OK (11 advisories fetched) |
-
-Both feeds were reachable; nothing failed except the PSIRT index page https://fortiguard.fortinet.com/psirt/ (HTTP 403 from this sandbox), which is why coverage is limited to the 50 items the IR feed publishes. All in-window items (2026-10-26 to 2026-12-01) are represented.
-
-*Generated read-only by fortigate_cve_watch on 2026-12-02. No configuration commands were issued to the firewall; every row above comes from the feeds fetched in this session.*
+*Sources: Fortinet PSIRT CSAF JSON files for each FG-IR id above, fetched from https://filestore.fortinet.com/fortiguard/psirt/ during this run. Generated by fortigate_cve_watch, 2026-12-03 (read-only: no configuration changes were made).*
