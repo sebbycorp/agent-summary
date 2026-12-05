@@ -1,4 +1,4 @@
-# advent-of-cve - 2026-12-04
+# advent-of-cve - 2026-12-05
 no new door today - the only unlocked door is the unscored warm-up (Door 00), already published on 2026-12-02; Door 02 has not unlocked yet (unlocked list: [0]).
 
 | Door | Title | CVE | Part 1 | Part 2 | Points | Details |
