@@ -1,5 +1,6 @@
-# advent-of-cve - 2026-12-06
-no new door today - the API reports only the unscored warm-up as unlocked (unlocked list: [0]); Door 02 has not unlocked yet, and Doors 00 and 01 are already published and solved.
+# advent-of-cve - 2026-12-07
+
+**No new door today** - the API reports only the unscored warm-up as unlocked (unlocked list: [0]); Door 02 has not unlocked yet, and Doors 00 and 01 are already published and solved.
 
 | Door | Title | CVE | Part 1 | Part 2 | Points | Details |
 | --- | --- | --- | --- | --- | --- | --- |
