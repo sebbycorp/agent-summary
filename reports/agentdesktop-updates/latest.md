@@ -1,72 +1,61 @@
-# agentdesktop-updates - 2026-12-07
+# agentdesktop-updates - 2026-12-08
 
-**One live thread: [#323] (Cursor policy + telemetry hooks) got its first real review today — Copilot filed 1 high + 2 medium findings at 12:48Z and @ibalat pushed a fixup commit [`8f73074`](https://github.com/agentdesktop-dev/agentdesktop/pull/323/commits/8f7307419a7d831d2e6085647ea8e61640cd5e7d) five minutes later resolving all three; still no merges, no releases, `main` unchanged at `50e84d1` inside v0.8.0.**
+**Cursor [#323][p323] went *human*-reviewed — @yuval-k left 2 findings, both fixed in [`d071b0f`][c-d071] including a fail-open bug where a `preToolUse` hook could deny *every* Cursor tool call; 2 PRs opened today ([#326][p326] gateway OIDC tabs, [#328][p328] device filters). Zero merges, zero releases; `main` unmoved at `50e84d1` inside [v0.8.0][r080].**
 
-Window: 2026-12-06 → 2026-12-07 (previous `latest.md`, dated 12-06, covered through v0.8.0 / `50e84d1`). Org repos: `agentdesktop` (Rust, 199 stars, 47 open issues), `website` (untouched since 2026-10-30). Zero merged PRs org-wide since 12-03; zero new commits on either `main` in window.
+Window 2026-12-07 → 12-08: `is:pr is:merged merged:>=2026-12-07` → **0**; `list_commits(since=2026-12-07)` → **0 on both `main` branches** (`agentdesktop` 202★/50 open issues; `website` idle since 10-30). All movement is on PR branches.
 
 ## Releases
 
-**None in window.** No new tag, pre-release or draft anywhere in the org.
-
-| Repo | Tag | Published | Highlights | Link |
-|---|---|---|---|---|
-| agentdesktop | **v0.8.0** — latest stable, still the only thing to demo | 2026-12-03 18:34Z | agentgateway sign-in on token-enrolled devices [#287], admin audit logging [#239], OTel fleet metrics [#180], config limits [#259], Helm extra env/volumes [#306], notarized macOS DMG [#307] | [v0.8.0](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.0) |
-| agentdesktop | no v0.9.0 / RC queued | – | `list_releases` still ends at v0.8.0 (previous: [v0.7.0](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.7.0) 11-25, [v0.6.0](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.6.0) 11-06) | – |
-| website | n/a | – | no releases | – |
-
-Artifacts unchanged: controller `agentdesktop-controller:v0.8.0`, chart `oci://ghcr.io/agentdesktop-dev/charts/agentdesktop-controller:0.8.0`.
+**None in window.** `list_releases` still ends at [v0.8.0][r080] (2026-12-03 18:34Z — agentgateway sign-in on token-enrolled devices, admin audit logging, OTel fleet metrics, config limits, Helm env/volumes, notarized macOS DMG); no v0.9.0, no RC, no drafts. Prior stables v0.7.0 (11-25), v0.6.0 (11-06); `website` publishes none. v0.8.0 is still the only demo-able set (`agentdesktop-controller:v0.8.0`, chart `…/charts/agentdesktop-controller:0.8.0`).
 
 ## Highlights
 
-- **Three consecutive quiet days on `main`.** `is:pr is:merged merged:>=2026-12-06` → 0, and `list_commits(since=2026-12-06)` → 0 on both repos. HEAD is still [`50e84d1`](https://github.com/agentdesktop-dev/agentdesktop/commit/50e84d1759eb8869f2e61d4b2a7a4a07a9af8473) (no reopening browser on enrollment retries, [#311]), inside v0.8.0. Nothing to re-demo since yesterday.
-- **[#323] finally has momentum — it is now review-clean and merely awaiting a human.** Copilot's code review ([review](https://github.com/agentdesktop-dev/agentdesktop/pull/323#pullrequestreview-6221480807), 12-07 12:48Z, effort: Balanced) filed three findings; all three were fixed within eight minutes and marked resolved:
-  - **High** — [an existing Cursor policy/hooks file whose bytes matched was claimed and marked](https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4825516758), so an MDM- or admin-written profile could be deleted when `programs.cursor` is removed. Now the owner marker is required regardless of content, and the marker is written *before* the file so an interrupted apply can't leave an unmarked file. Test: `identical_files_from_another_source_are_not_claimed`.
-  - **Medium** — [telemetry `post_json` had no deadline](https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4825516858); a stalled daemon socket could hold every tool call and session start. Both hooks now give up after **2 s** and exit 0 silently. Test: `cursor_telemetry_gives_up_on_a_daemon_that_does_not_answer`.
-  - **Medium** — [`ReconcilePlan::inactive()` only updated the per-program summary](https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4825516916), so Linux/Windows dry-run silently omitted configured keys like `AllowedTeamId` instead of saying why. New `ReconcilePlan::report_inactive` puts the reason in the dry-run report while keeping planned hooks ops.
-  Take-away for demos: the fail-open story is now genuinely stronger — hooks always exit 0 and cannot hang a Cursor session.
-- **CI on the new head is green except the known-red advisory gate.** For [`8f73074`](https://github.com/agentdesktop-dev/agentdesktop/actions/runs/47824881583): Test and lint, Windows agent tests, Enrollment e2e, Container, Headless Linux static build all `success`; only [Dependency advisories, licenses and sources](https://github.com/agentdesktop-dev/agentdesktop/actions/runs/47824881583/job/146648494333) fails — that is the `pin-project-lite 0.2.17` **yanked** issue in `Cargo.lock` ([author note](https://github.com/agentdesktop-dev/agentdesktop/pull/323#issuecomment-7380724836)), unrelated to Cursor and already fixed on `main` by [#324]. **Not a security regression.**
-- **Scope of [#323] as it now stands** (17 files, **+1097/−49**, 2 commits, base `50e84d1`, head `8f73074`, still `mergeable_state: blocked`, no human approval): `programs.cursor` passthrough policy → `/Library/Managed Preferences/com.todesktop.230313mzl4w4u92.plist` (macOS only; Linux/Windows keys reported inactive unless `daemon.cursor.config` names a file), enterprise `hooks.json` with `sessionStart`/`preToolUse` → new `hook cursor-session-start` / `hook cursor-pre-tool-use [--include-input]` reporting `session.new`/`tool.use` as `cursor`.
-- **Still no agentgateway path for Cursor.** The controller Configuration view adds Cursor **without a gateway toggle**, and `user_email` forwarding is deferred (needs a proto + controller change). Windows GPO, Linux `~/.cursor/policy.json`, and Cursor Nightly (bundle ID `co.anysphere.cursor.nightly`) are all out of scope. Do not demo Cursor through agentgateway off this PR.
-- **The customer pressure is real and unchanged.** @ibalat, 12-04 ([comment](https://github.com/agentdesktop-dev/agentdesktop/pull/323#issuecomment-7404647110)): agentdesktop runs on "our first batch of about 350 macOS devices, and Cursor support is what we are waiting for before we move the next batches." @yuval-k promised a reviewer 12-04 ([comment](https://github.com/agentdesktop-dev/agentdesktop/pull/323#issuecomment-7422314969)) — with the bot review now cleared, a human approval is the only blocker.
-- **No agentgateway code movement at all.** No commit in window touched the gateway credential flows for Copilot CLI / Claude Code / Pi / OpenCode, and `website` is untouched, so the four agentgateway integration posts remain current — verify against v0.8.0, not `main`.
+- **The finding of the day — a hook that could block all Cursor tool use.** @yuval-k ([thread][t-exit2], 12-07 20:35Z): Cursor treats **exit 2** from a `preToolUse` hook as a **deny** and `clap` exits 2 on a usage error, so a binary that rejects the hook args (a rollback build lacking `hook cursor-pre-tool-use`, which also cannot delete the hooks file) denies **every Cursor tool call on that device**. Fixed in [`d071b0f`][c-d071]: POSIX hook commands end in `|| true`; Windows `powershell -EncodedCommand` maps non-0/1 exits to 1 ([reply][r-exit2]). Hooks now fail-open three ways — 2 s deadline, silent exit 0, no deny path.
+- **[#323][p323] is land-ready.** @yuval-k: "2 small comments, overall lgtm" ([review][rev-yuval], 12-07 20:41Z, caveat: no Cursor to test) — follow-up to his 12-04 promise of a reviewer. Other finding: the inactive-policy message told Linux/Windows users to set `daemon.cursor.config`, but Cursor reads **no** system policy file off macOS ([thread][t-inact]).
+- **All three Copilot findings from 12-07 stay resolved** ([review][rev-cop]): unmarked-but-byte-identical policy/hooks files not claimed ([high][t-claim]); telemetry `post_json` capped at 2 s ([med][t-to]); `ReconcilePlan::report_inactive` explains skipped policy in dry-run ([med][t-dry]). CI on `d071b0f` ([run][ci]) is green on Test/lint, Windows agent tests, Enrollment e2e, Container and Headless Linux static; only [Dependency advisories][ci-adv] is red — the known `pin-project-lite 0.2.17` **yanked** lock entry ([note][n-pin]), **not** a security regression.
+- **Most agentgateway-relevant item: [#326][p326]** `prevent repeated tabs during gw oidc signin` (@peterj, 12-08 06:22Z, 3 files, +374/−9). Extends the [#311][p311] browser-prompt fix to the **LLM gateway OIDC flow** (`gateway_oidc.rs`, `oidc.rs`, `docs/device-identity.md`) and kills a gateway-specific loop: transient token-refresh failures were treated as a rejected refresh token. Interactive sign-in now fires only on explicit rejection (**HTTP 400/401/403**, new `is_oauth_refresh_rejected`); other errors fail without discarding stored tokens or opening a browser, and `LOGIN` keeps one `BrowserPrompt` per (state dir, issuer/client) — covered by `transient_refresh_failure_does_not_open_login_tabs…`. "Sign in once" vs a kiosk of dead Copilot CLI / Claude Code / Pi / OpenCode tabs.
+- **[#328][p328]** device filters by status/platform/agent/tools (@ibalat, 12-08 11:54Z, 10 files, **+1155/−26**, closes [#327][i327]): multi-select with per-option counts, shared 90 s `isOnline` rule, alias-unified Tools plus Any/All, selection in the query string for linkable views. **No API/controller change** — client-side over `GET /api/v1/devices`, Storybook tests.
+- **Nothing reached `main`** — no gateway credential-flow, Configuration-view or `website` changes, so the agentgateway demos stay accurate against **v0.8.0, not `main`**.
 
 ## Merged PRs by repo
 
-**None in window.** `agentdesktop`: 0 merged since 12-06; `website`: 0 merged and no commits since [`df09a23`](https://github.com/agentdesktop-dev/website/commit/df09a2304e0264ed406fe349e5f1bc0a9ac00626) (10-30). Reference: [the 12 PRs merged 12-03](https://github.com/agentdesktop-dev/agentdesktop/pulls?q=is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-03), all inside v0.8.0.
+**None in window** (`agentdesktop` 0 since 12-07; `website` 0, no commits since 10-30). Ref: [12 PRs merged 12-03][q-m], all inside v0.8.0. Opened in window instead — all open, all `mergeable_state: blocked`:
+
+| Repo | PR # | Title | Author | Opened |
+|---|---|---|---|---|
+| agentdesktop | [#328][p328] | feat(controller): filter devices by status, platform, agent and tools | @ibalat | 12-08 |
+| agentdesktop | [#326][p326] | prevent repeated tabs during gw oidc signin | @peterj | 12-08 |
+| agentdesktop | [#323][p323] | feat(cursor): Cursor policy + telemetry hooks — new head `d071b0f`, human review | @ibalat | 12-03 |
 
 ## Watch list
 
-- **[#323] Cursor — land-ready, test on a Mac the moment it merges.** Checklist: policy plist at `/Library/Managed Preferences/com.todesktop.230313mzl4w4u92.plist`; an MDM-written hooks/policy file must be left alone and reported as a conflict (new in `8f73074`); `session.new`/`tool.use` reach the controller; kill the daemon socket and confirm `cursor-agent -p` still returns within ~2 s; dry-run on Linux explains why `AllowedTeamId` is not applied.
-- **[#288]** (open, @jmcshane, idle since 12-01) — one browser sign-in shared across gateway credential requests; the kiosk/shared-device follow-up to [#287]. Highest-value agentgateway item to try on omni-viper.
-- **[#299]** (draft, @ilackarms) — client version discovery, relative socket path, telemetry without a controller; matters for offline/no-controller demos.
-- **Newly surfaced, untracked until now: [#108]** (open, @saschajohn) chunked Windows secret storage — gateway credential storage on Windows; stale since 10-28 but relevant to any Windows fleet pitch.
-- **Controller/API shape churn to watch for CRD/config breakage:** [#280] DB-backed daemon config editing (@peterj), [#260] device-usage/admin-session states (@peterj), [#244] (draft) fleet configuration API (@ilackarms), [#285] (draft) remove inactive devices.
-- **Discovery backlog:** [#308] (draft) goose, [#257] Muse Code, [#196] Pi for one configured user, [#94]/[#243] (drafts) harness-discovery rework.
-- **Still un-smoke-tested since v0.8.0:** the `notify` 8.2.2 → 9.0.0 major in [#309] changed watch/debounce semantics (`new_debouncer_opt` takes a `Config`, `watched_paths` returns `WatchedPath`, create-then-remove inside a debounce window emits `Remove`) — verifying discovery of the four harnesses on omni-viper is still this week's top task. Also [#203] sandboxed launches (Windows/Linux/WSL preview), [#63] per-agent audits, [#162] per-device browser PAC.
+- **[#323][p323] Cursor — test on a Mac when it merges:** plist at `/Library/Managed Preferences/com.todesktop.230313mzl4w4u92.plist`; an MDM-written hooks/policy file left alone and flagged as a conflict; `session.new`/`tool.use` reaching the controller; kill the daemon socket → `cursor-agent -p` still returns in ~2 s; **new:** roll back to a binary lacking `hook cursor-pre-tool-use` and confirm tool calls still run (`|| true`); dry-run on Linux/Windows must say there is no system policy file there. No gateway toggle in Configuration, `user_email` deferred, Windows GPO / Cursor Nightly out of scope — **don't demo Cursor through agentgateway off this PR.**
+- **[#326][p326] + [#288][p288]** (open, @jmcshane, idle since 12-01, `dirty` → rebase): reproduce a transient IDP outage mid-refresh (no tab opens, token survives, later requests recover), then shared gateway sign-in (one tab, reopen backoff 1 h → 2 h wall-clock, "Try again" in place). Top agentgateway pair for kiosks on omni-viper.
+- **Also queue for omni-viper:** [#299][p299] offline telemetry / relative socket paths, [#108][p108] Windows secret storage, DB-backed daemon config [#280][p280] and draft fleet-config API [#244][p244]; `notify` 9.0.0 in [#309][p309] changed watch/debounce semantics, so re-verifying discovery of the four harnesses is still this week's top task. **No RC staged** — if [#323][p323] lands it should define the next minor.
 
 <!-- links -->
-[#324]: https://github.com/agentdesktop-dev/agentdesktop/pull/324
-[#323]: https://github.com/agentdesktop-dev/agentdesktop/pull/323
-[#311]: https://github.com/agentdesktop-dev/agentdesktop/pull/311
-[#309]: https://github.com/agentdesktop-dev/agentdesktop/pull/309
-[#308]: https://github.com/agentdesktop-dev/agentdesktop/pull/308
-[#307]: https://github.com/agentdesktop-dev/agentdesktop/pull/307
-[#306]: https://github.com/agentdesktop-dev/agentdesktop/pull/306
-[#299]: https://github.com/agentdesktop-dev/agentdesktop/pull/299
-[#288]: https://github.com/agentdesktop-dev/agentdesktop/pull/288
-[#287]: https://github.com/agentdesktop-dev/agentdesktop/pull/287
-[#285]: https://github.com/agentdesktop-dev/agentdesktop/pull/285
-[#280]: https://github.com/agentdesktop-dev/agentdesktop/pull/280
-[#260]: https://github.com/agentdesktop-dev/agentdesktop/pull/260
-[#259]: https://github.com/agentdesktop-dev/agentdesktop/pull/259
-[#257]: https://github.com/agentdesktop-dev/agentdesktop/pull/257
-[#244]: https://github.com/agentdesktop-dev/agentdesktop/pull/244
-[#243]: https://github.com/agentdesktop-dev/agentdesktop/pull/243
-[#239]: https://github.com/agentdesktop-dev/agentdesktop/pull/239
-[#203]: https://github.com/agentdesktop-dev/agentdesktop/pull/203
-[#196]: https://github.com/agentdesktop-dev/agentdesktop/pull/196
-[#180]: https://github.com/agentdesktop-dev/agentdesktop/pull/180
-[#162]: https://github.com/agentdesktop-dev/agentdesktop/pull/162
-[#108]: https://github.com/agentdesktop-dev/agentdesktop/pull/108
-[#94]: https://github.com/agentdesktop-dev/agentdesktop/pull/94
-[#63]: https://github.com/agentdesktop-dev/agentdesktop/pull/63
+[c-d071]: https://github.com/agentdesktop-dev/agentdesktop/commit/d071b0ff0f6b1ff7243355d9b9155dd80c4d994e
+[r080]: https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.0
+[ci]: https://github.com/agentdesktop-dev/agentdesktop/actions/runs/48003614398
+[ci-adv]: https://github.com/agentdesktop-dev/agentdesktop/actions/runs/48003614398/job/147264406518
+[t-exit2]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4831659144
+[r-exit2]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4836882144
+[t-inact]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4831533220
+[t-claim]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4825516758
+[t-to]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4825516858
+[t-dry]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#discussion_r4825516916
+[rev-yuval]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#pullrequestreview-6229024471
+[rev-cop]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#pullrequestreview-6221480807
+[n-pin]: https://github.com/agentdesktop-dev/agentdesktop/pull/323#issuecomment-7380724836
+[q-m]: https://github.com/agentdesktop-dev/agentdesktop/pulls?q=is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-03
+[p328]: https://github.com/agentdesktop-dev/agentdesktop/pull/328
+[i327]: https://github.com/agentdesktop-dev/agentdesktop/issues/327
+[p326]: https://github.com/agentdesktop-dev/agentdesktop/pull/326
+[p323]: https://github.com/agentdesktop-dev/agentdesktop/pull/323
+[p311]: https://github.com/agentdesktop-dev/agentdesktop/pull/311
+[p309]: https://github.com/agentdesktop-dev/agentdesktop/pull/309
+[p299]: https://github.com/agentdesktop-dev/agentdesktop/pull/299
+[p288]: https://github.com/agentdesktop-dev/agentdesktop/pull/288
+[p280]: https://github.com/agentdesktop-dev/agentdesktop/pull/280
+[p244]: https://github.com/agentdesktop-dev/agentdesktop/pull/244
+[p108]: https://github.com/agentdesktop-dev/agentdesktop/pull/108
