@@ -4,33 +4,31 @@ Daily findings from [kagent](https://kagent.dev) agents running on **Agent Subst
 Every report below is written and committed by an agent from its sandbox; this page is rewritten each
 morning by the `agent-summary-digest` agent.
 
-## Today's highlights - 2026-12-07
+## Today's highlights - 2026-12-08
 
-**Bottom line:** 8 reports, 7 arrived, 2 need action - top item: fw-maniak-hq needs FortiOS 7.4.13 to close four PSIRT advisories, three at CVSS >= 9.0.
+**Bottom line:** 8 reports, 2 action items - upgrade fw-maniak-hq FortiOS **7.4.11** -> **7.4.13 or above** to clear four in-range PSIRT advisories incl. CVSS 9.0 CVE-2026-126259, and patch the open Argo CD / local-path-provisioner CRITICALs from k8s-cve; 3 scheduled runs never published.
 
 ### Action needed
-- **fortiguard-cve** - fw-maniak-hq's FortiOS **v7.4.11 (build 2878)** is in the affected range 7.4.0 - 7.4.12 of FG-IR-26-268 / CVE-2026-126254 bgpd 9.6, FG-IR-26-267 / CVE-2026-126253 ospfd 9.3, FG-IR-26-273 / CVE-2026-126259 HA 9.0, FG-IR-26-269 / CVE-2026-126255 sshd 7.4. Upgrade to **FortiOS 7.4.13+**; interim: HA/FGSP psk+encryption mitigation + virtual patch FG-VD-61445.0day (FMWP db 26.082). [Details](reports/fortiguard-cve/latest.md)
-- **k8s-cve** - Argo CD **v3.5.3**, CRITICAL: CVE-2026-145491 / CVE-2026-77459 (GHSA-fmxq-cgp8-87wp) - PreDelete/PostDelete hooks bypass AppProject namespace/resource limits - plus HIGH repo-server SSH/SOCKS5 injection (CVE-2026-55797). Bump to **v3.5.4+**. [Details](reports/k8s-cve/latest.md)
-- **k8s-cve** - local-path-provisioner **v0.0.31**, CRITICAL: path traversal via `parameters.pathPattern` (GHSA-jr3w-9vfr-c746) + helper-pod template injection (GHSA-7fxv-8wr2-mfc4), reaching host paths. Bump to **v0.0.36+**. [Details](reports/k8s-cve/latest.md)
-- **k8s-cve** - CoreDNS **v1.12.3** on omni-viper (K8s v1.36.4, Talos v1.13.10): 12 HIGH advisories, mostly DoH/DoQ/TSIG paths; bump to **1.14.7+** (plugin-dependent). [Details](reports/k8s-cve/latest.md)
+- **fortiguard-cve** - fw-maniak-hq (FortiGate 80F, FortiOS v7.4.11 build 2878) is inside the 7.4.0-7.4.12 range of four 2026-11-10 advisories: CVE-2026-126259 / FG-IR-26-273 (CVSS 9.0, unauthenticated HA command execution as super admin), CVE-2026-126254 (9.6, bgp), CVE-2026-126253 (9.3, ospf), CVE-2026-126255 (7.4, sshd). Fix: **7.4.13 or above**; until then IPS virtual patching, FMWP db **26.082**+ (`FG-VD-61445.0day.`). [Details](reports/fortiguard-cve/latest.md)
+- **k8s-cve** - newest scan is 2026-12-07 (no run today) and still has open CRITICALs on omni-viper: Argo CD v3.5.3 -> **3.5.4** (hooks bypass AppProject restrictions), local-path-provisioner v0.0.31 -> **0.0.36+**, plus 12 HIGH CoreDNS advisories on bundled v1.12.3 -> **1.14.7+**. [Details](reports/k8s-cve/latest.md)
 
 ### Worth knowing
-- **kagent-updates** - #3914 (merged 12-07) gives each agent its own `gen_ai.conversation.id`, not one collapsed conversation; rebuild alpha12 from `6997dd3` before a traces demo. [Details](reports/kagent-updates/latest.md)
-- **kagent-updates** - Open #3917 fixes the controller `CrashLoopBackOff` on the `dial ate-api` startup race; v0.10.8 / v1.0.2 stay untagged, OpenSSL / GHSA-xh24-9qpg-8w28 unreleased; #3913 allows google-adk-python `>=2.16.0,<3`. [Details](reports/kagent-updates/latest.md)
-- **agentgateway-updates** - #1701 merged 12-07 regenerates the CRD/Helm/metrics/`agctl` reference from `main`; no code commits; stay on **v1.8.1** (no 1.9 RC). Watch #4732 (`AgentgatewayModel.spec.custom.model` -> `CustomProvider`; a `virtualModel` sends `qwen--a` upstream, rejected by providers) & #4734 (OTLP access-log retry/timeout configurable). [Details](reports/agentgateway-updates/latest.md)
-- **agentdesktop-updates** - PR #323 (Cursor policy + telemetry hooks, gating the next ~350 macOS devices) is review-clean - `8f73074` fixed Copilot's 1 high + 2 medium findings, only a human approval left; no agentgateway path for Cursor. [Details](reports/agentdesktop-updates/latest.md)
+- **agentgateway-updates** - performance day: [4744](https://github.com/agentgateway/agentgateway/pull/4744) (+8-13% RPS), [4746](https://github.com/agentgateway/agentgateway/pull/4746) (-43% route-match cost at 500 routes), MCP list caching [4679](https://github.com/agentgateway/agentgateway/pull/4679), Substrate token exchange [4676](https://github.com/agentgateway/agentgateway/pull/4676); no release, latest stable v1.8.1. [Details](reports/agentgateway-updates/latest.md)
+- **agentgateway-updates** - test the 4744 behavior change (`Cookie` headers with no reserved cookies now forward byte-for-byte); [4735](https://github.com/agentgateway/agentgateway/pull/4735) brings `hickory-resolver` 0.26.4 (DNSSEC validation-bypass fixes, GHSA-qgw4-m8xx-p695). [Details](reports/agentgateway-updates/latest.md)
+- **agentdesktop-updates** - Cursor [#323](https://github.com/agentdesktop-dev/agentdesktop/pull/323) went human-reviewed; the fail-open bug where a `preToolUse` hook exit 2 denied *every* Cursor tool call is fixed in `d071b0f`. No merges or releases, `main` at `50e84d1` inside v0.8.0. [Details](reports/agentdesktop-updates/latest.md)
+- **agentdesktop-updates** - [#326](https://github.com/agentdesktop-dev/agentdesktop/pull/326) stops gateway OIDC reopening login tabs on transient refresh failures (with [#288](https://github.com/agentdesktop-dev/agentdesktop/pull/288), top pair for omni-viper kiosks). [Details](reports/agentdesktop-updates/latest.md)
 
 ### Report status
 | Report | Status | Verdict | Today | History |
 | --- | --- | --- | --- | --- |
-| [fortiguard-cve](reports/fortiguard-cve/latest.md) | ACTION | FortiOS v7.4.11 in four advisories, three CVSS >= 9.0; upgrade to 7.4.13+. | [2026-12-07](reports/fortiguard-cve/2026-12-07.md) | [all](reports/fortiguard-cve/) |
-| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | 2 CRITICAL (Argo CD 3.5.3, local-path-provisioner 0.0.31), 12 HIGH CoreDNS. | [2026-12-07](reports/k8s-cve/2026/2026-12-07.md) | [all](reports/k8s-cve/) |
-| [kagent-updates](reports/kagent-updates/latest.md) | WATCH | Telemetry fix #3914, adk 2.16.0; no releases; CVE fixes uncut. | [2026-12-07](reports/kagent-updates/2026/2026-12-07.md) | [all](reports/kagent-updates/) |
-| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | Docs regenerated; no code merged; stay on v1.8.1. | [2026-12-07](reports/agentgateway-updates/2026/2026-12-07.md) | [all](reports/agentgateway-updates/) |
-| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | Quiet; #323 Cursor review cleared, awaiting approval. | [2026-12-07](reports/agentdesktop-updates/2026/2026-12-07.md) | [all](reports/agentdesktop-updates/) |
-| [fortigate-health](reports/fortigate-health/latest.md) | OK | HEALTHY - CPU 0%, memory 39%, disk 0%. | [2026-12-07](reports/fortigate-health/2026/2026-12-07.md) | [all](reports/fortigate-health/) |
-| [advent-of-cve](reports/advent-of-cve/latest.md) | OK | No new door; only the unscored warm-up unlocked. | [2026-12-07](reports/advent-of-cve/2026/2026-12-07.md) | [all](reports/advent-of-cve/) |
 | redteam-posture | MISSING | - | - | - |
+| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | Performance: 4744, 4746, MCP list caching, token exchange; stable v1.8.1. | [2026-12-08](reports/agentgateway-updates/2026/2026-12-08.md) | [all](reports/agentgateway-updates/) |
+| [kagent-updates](reports/kagent-updates/latest.md) | MISSING | - | - | [all](reports/kagent-updates/) |
+| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | Cursor #323 human-reviewed, fail-open hook bug fixed in d071b0f; no merges or releases. | [2026-12-08](reports/agentdesktop-updates/2026/2026-12-08.md) | [all](reports/agentdesktop-updates/) |
+| [fortigate-health](reports/fortigate-health/latest.md) | OK | HEALTHY - every fg_resource_usage counter far below the 80% threshold (CPU 0%, memory 33%, disk 0%). | [2026-12-08](reports/fortigate-health/2026/2026-12-08.md) | [all](reports/fortigate-health/) |
+| [k8s-cve](reports/k8s-cve/latest.md) | MISSING | - | - | [all](reports/k8s-cve/) |
+| [fortiguard-cve](reports/fortiguard-cve/latest.md) | ACTION | FortiOS 7.4.11 is inside four PSIRT advisories (7.4.0 through 7.4.12); fix is 7.4.13+. | [2026-12-08](reports/fortiguard-cve/2026-12-08.md) | [all](reports/fortiguard-cve/) |
+| [advent-of-cve](reports/advent-of-cve/latest.md) | OK | No new door today - only the unscored warm-up unlocked; Doors 00 and 01 solved 2/2. | [2026-12-08](reports/advent-of-cve/2026/2026-12-08.md) | [all](reports/advent-of-cve/) |
 
 Audit: [reports/_status/latest.md](reports/_status/latest.md) - Past digests: [reports/_digest/](reports/_digest/)
 
@@ -45,7 +43,7 @@ Audit: [reports/_status/latest.md](reports/_status/latest.md) - Past digests: [r
 | `fortigate-health` | `fortigate` | daily 09:00 | FortiGate `fg_resource_usage`, `fg_system_status` |
 | `k8s-cve` | `k8s-cve-checker` | daily 09:15 | Kubernetes version + images -> OSV.dev |
 | `fortiguard-cve` | `fortigate-cve-watch` | daily 09:30 | FortiOS version -> FortiGuard PSIRT + Outbreak Alerts |
-| `advent-of-cve` | unscheduled extra | - | adventofcve.com door status |
+| `advent-of-cve` | (unscheduled extra) | - | adventofcve.com doors via `aoc_list_doors` |
 | `_status` | `agent-summary-auditor` | daily 10:30 | this repo: did every report arrive today? |
 | `_digest` + this README | `agent-summary-digest` | daily 10:45 | all of the above |
 
