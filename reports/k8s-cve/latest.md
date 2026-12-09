@@ -1,71 +1,86 @@
-# k8s-cve - 2026-12-07
+# k8s-cve - 2026-12-09
 
-**Verdict: ACTION NEEDED** — 2 CRITICAL findings (Argo CD v3.5.3, local-path-provisioner v0.0.31) plus a large cluster of HIGH CoreDNS advisories on the cluster's bundled v1.12.3.
+**Verdict: ACTION NEEDED** — 1 CRITICAL + multiple HIGH findings (Argo CD, local-path-provisioner, containerd, CoreDNS, flannel) with patches available; upgrade before the next window.
 
-- **Cluster:** omni-viper — Kubernetes **v1.36.4**, single control-plane node `talos-cyv-ekb`, OS **Talos v1.13.10**, kernel `6.18.48-talos`, runtime `containerd://2.2.7`
-- **Checked:** 2026-12-07 (America/Toronto) by `k8s_cve_checker`, read-only
-- **Source:** OSV.dev (`https://api.osv.dev/v1/query` + `/v1/vulns/<id>`). ~25 queries. Every row below comes from an OSV response in this session; nothing is inferred.
+- Cluster: `omni-viper` — Kubernetes **v1.36.4**, single control-plane node `talos-cyv-ekb`, **Talos v1.13.10**, kernel `6.18.48-talos`, **containerd 2.2.7**
+- Namespaces inventoried: `kagent`, `ate-system`, `agentgateway-system`, `argocd`, `external-secrets`, `cert-manager`, `kube-system` (plus incidental namespaces seen in the same pod sweep)
+- Data source: https://api.osv.dev/v1/query (reachable, 26 requests issued — 24 distinct package/version queries; 2 were re-parses of identical responses)
+- Every CVE/advisory ID below was copied from an OSV response in this session. No fixed version is shown where OSV gave none.
 
 ## Findings
 
-| Component | Version | CVE / Advisory | Severity | Fixed version |
+| Component | Version | CVE / advisory | Severity | Fixed version |
 |---|---|---|---|---|
-| Argo CD (`quay.io/argoproj/argocd`) | v3.5.3 | CVE-2026-145491, CVE-2026-77459 / GHSA-fmxq-cgp8-87wp, GO-2026-6784 — AppProject destination-namespace & resource restrictions bypassed by PreDelete/PostDelete hooks | **CRITICAL** | **3.5.4** |
-| Argo CD (`quay.io/argoproj/argocd`) | v3.5.3 | CVE-2026-55797 / GHSA-j6cw-g6p4-7hch, GO-2026-6701 (+ CVE-2026-113708/9) — repo-server command injection via crafted SSH repo SOCKS5 proxy URL | **HIGH** | **3.5.4** |
-| local-path-provisioner | v0.0.31 | GHSA-jr3w-9vfr-c746, GO-2026-4425 — path traversal via `parameters.pathPattern` | **CRITICAL** | **0.0.34** |
-| local-path-provisioner | v0.0.31 | GHSA-7fxv-8wr2-mfc4, GO-2026-5218 — helper-pod template injection | **HIGH** | **0.0.36** |
-| CoreDNS (`registry.k8s.io/coredns/coredns`) | v1.12.3 | CVE-2025-58063 / GHSA-93mf-426m-g6x9, GO-2025-3942 — DNS cache pinning via etcd lease ID confusion | HIGH | 1.12.4 |
-| CoreDNS | v1.12.3 | CVE-2026-26017 / GHSA-c9v3-4pv7-87pr, GO-2026-4630 — ACL bypass | HIGH | 1.14.2 |
-| CoreDNS | v1.12.3 | GHSA-h75p-j8xm-m278, GO-2026-4635 — loop-detection DoS | HIGH | 1.14.2 |
-| CoreDNS | v1.12.3 | CVE-2026-32934 / GHSA-2wpx-qpw2-g5h5, GO-2026-4969 — DoQ worker pool does not bound stream backlog | HIGH | 1.14.3 |
-| CoreDNS | v1.12.3 | CVE-2026-32936 / GHSA-63cw-r7xf-jmwr, GO-2026-5164 — DoH GET oversized `dns=` CPU/memory amplification | HIGH | 1.14.3 |
-| CoreDNS | v1.12.3 | GHSA-h8mm-c463-wjq3 — `transfer` stanza lexicographic compare (subzone ACL bypass) | HIGH | 1.14.3 |
-| CoreDNS | v1.12.3 | GHSA-qhmp-q7xh-99rh — TSIG authentication bypass on DoT | HIGH | 1.14.3 |
-| CoreDNS | v1.12.3 | GHSA-vp29-5652-4fw9 — TSIG authentication bypass on gRPC/QUIC | HIGH | 1.14.3 |
-| CoreDNS | v1.12.3 | CVE-2026-86003 / GHSA-9gm5-9rfh-m6vx, GO-2026-6506 — DoH/DoQ/gRPC bypass UPDATE rejection enforced on UDP/TCP | HIGH | 1.14.7 |
-| CoreDNS | v1.12.3 | GHSA-mrg3-qvqr-jw29 — unauthenticated memory exhaustion in custom transports | HIGH | 1.14.7 |
-| CoreDNS | v1.12.3 | CVE-2025-68151 / GHSA-527x-5wrf-22m2, GO-2026-4289 — gRPC/HTTPS/HTTP3 servers lack resource limits | MODERATE | 1.14.0 |
-| CoreDNS | v1.12.3 | CVE-2026-62994 / GHSA-74w3-63xv-x9mv, GO-2026-6805 — `k8s_external` headless AXFR panics `transfer` plugin | LOW | 1.14.5 |
-| Kubernetes (`k8s.io/kubernetes`) | v1.36.4 | CVE-2025-1767 / GHSA-3wgm-2gw2-vh5m, GO-2025-3521 — kube-controller-manager half-blind SSRF via in-tree Portworx StorageClass (`CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:N`) | MODERATE | none in OSV data |
-| Kubernetes (`k8s.io/kubernetes`) | v1.36.4 | CVE-2024-7598 / GHSA-r56h-j38w-hrqq, GO-2025-3547 — kube-apiserver race condition (`CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N`) | LOW | none in OSV data |
+| Argo CD (`quay.io/argoproj/argocd:v3.5.3`) | 3.5.3 | CVE-2026-145491, CVE-2026-77459 / GHSA-fmxq-cgp8-87wp, GO-2026-6784 (AppProject destination-namespace & resource restriction bypass) | **CRITICAL** | 3.5.4 (also 3.3.15 / 3.4.10 / 3.6.0-rc2) |
+| Argo CD (`argocd:v3.5.3` — repo-server) | 3.5.3 | CVE-2026-55797 (+CVE-2026-113708, CVE-2026-113709) / GHSA-j6cw-g6p4-7hch, GO-2026-6701 (repo-server command injection via crafted SSH repo SOCKS5 proxy URL) | HIGH | 3.5.4 (also 3.3.15 / 3.4.10) |
+| local-path-provisioner (`rancher/local-path-provisioner:v0.0.31`) | 0.0.31 | CVE-2025-62878 / GHSA-jr3w-9vfr-c746, GO-2026-4425 (path traversal via `parameters.pathPattern`) | **CRITICAL** | 0.0.34 |
+| local-path-provisioner | 0.0.31 | CVE-2026-44543 / GHSA-7fxv-8wr2-mfc4, GO-2026-5218 (helper-pod template injection) | HIGH | 0.0.36 |
+| containerd (`containerd://2.2.7`, Talos) | 2.2.7 | CVE-2026-95839 / GHSA-vwhp-8p66-mq4f, GO-2026-7007 (daemon crash via malformed digest in subject-annotated image) | HIGH | 2.2.10 |
+| containerd | 2.2.7 | CVE-2026-53495 / GHSA-7jxh-36q5-gcqv, GO-2026-6444 (CRI ExecSync goroutine leak → node DoS) | MODERATE | 2.2.8 |
+| containerd | 2.2.7 | CVE-2026-53493 / GHSA-pg57-6jwg-q645, GO-2026-6597 (image-pull DoS via crafted OCI index graph) | MODERATE | 2.2.9 |
+| containerd | 2.2.7 | CVE-2026-95838 / GHSA-rp3h-j77f-q9p4*, GO-2026-6796 (unpack DoS via repeated opaque whiteouts) | MODERATE | 2.2.8 |
+| CoreDNS (`registry.k8s.io/coredns/coredns:v1.12.3`) | 1.12.3 | CVE-2025-58063 / GHSA-93mf-426m-g6x9, GO-2025-3942 (DNS cache pinning via etcd lease ID confusion) | HIGH | **1.12.4** (lowest available patch) |
+| CoreDNS | 1.12.3 | CVE-2026-26017, CVE-2026-26018 / GHSA-c9v3-4pv7-87pr, GHSA-h75p-j8xm-m278, GO-2026-4630, GO-2026-4635 (ACL bypass; loop-detection DoS) | HIGH | 1.14.2 |
+| CoreDNS | 1.12.3 | CVE-2026-32934, CVE-2026-32936, CVE-2026-33190, CVE-2026-33489, CVE-2026-35579 / GHSA-2wpx-qpw2-g5h5, GHSA-63cw-r7xf-jmwr, GHSA-qhmp-q7xh-99rh, GHSA-h8mm-c463-wjq3, GHSA-vp29-5652-4fw9 (+GO-2026-4969/-5164/-5583/-5417/-5667) (DoQ backlog DoS; DoH param amplification; TSIG auth bypass on DoT/DoH/DoH3/DoQ/gRPC and on gRPC/QUIC; transfer-stanza lexicographic compare subzone ACL bypass) | HIGH (all) | 1.14.3 |
+| CoreDNS | 1.12.3 | CVE-2026-82399, CVE-2026-86003 / GHSA-mrg3-qvqr-jw29, GHSA-9gm5-9rfh-m6vx, GO-2026-6506, GO-2026-6507 (unauth memory exhaustion in custom transports; DoH/DoQ/gRPC bypass UPDATE rejection) | HIGH | 1.14.7 |
+| CoreDNS | 1.12.3 | CVE-2025-68151 / GHSA-527x-5wrf-22m2, GO-2026-4289 (gRPC/HTTPS/HTTP3 servers lack resource limits → DoS) | MODERATE | 1.14.0 |
+| CoreDNS | 1.12.3 | CVE-2026-62994 / GHSA-74w3-63xv-x9mv, GO-2026-6805 (`k8s_external` headless AXFR panics `transfer` plugin) | LOW | 1.14.5 |
+| flannel (`ghcr.io/siderolabs/flannel:v0.27.2`) | 0.27.2 | CVE-2026-32241 / GHSA-vchx-5pr6-ffx2, GO-2026-4894 (cross-node RCE via extension backend BackendData) | HIGH | 0.28.2 |
+| Kubernetes (node/control plane, `k8s.io/kubernetes`) | 1.36.4 | CVE-2025-1767 / GO-2025-3521 (GitRepo volume inadvertent local repository access) | not stated in OSV | none given (OSV range `introduced: 0`, no `fixed`) |
+| Kubernetes | 1.36.4 | CVE-2024-7598 / GO-2025-3547 (kube-apiserver race condition) | not stated in OSV | none given (OSV range `introduced: 1.3.0`, no `fixed`) |
+| kube-proxy (`registry.k8s.io/kube-proxy:v1.34.11`) | 1.34.11 | same two records as above (queried as `k8s.io/kubernetes@1.34.11`; `k8s.io/kube-proxy` module itself returned 0) | not stated in OSV | none given |
+| Talos (`github.com/siderolabs/talos`) | 1.13.10 | CVE-2026-77564 / GHSA-7cxh-94cf-mfp6 (support bundle does not redact registry credentials) | LOW | 1.14.0-alpha.0.0.20260513110206-76080416beee |
+| External Secrets (`ghcr.io/external-secrets/external-secrets:v2.9.0`) | 2.9.0 | CVE-2026-42875 / GO-2026-5723 (namespace isolation bypass in CAProvider ConfigMap resolution for SecretStore) | not stated in OSV | **2.4.0 per OSV — below the installed 2.9.0: record looks mis-modelled, verify upstream before acting** |
+| Dex (`ghcr.io/dexidp/dex:v2.45.1`) | 2.45.1 | CVE-2024-23656 / GO-2024-2476 (discards TLS config; serves TLS 1.0/1.1 + weak ciphers) | not stated in OSV | 2.38.0 — **stale record**: OSV range is `introduced 2.37.0 → fixed 2.38.0`, so 2.45.1 is out of range; treat as not applicable |
 
-**No OSV hits returned** (queried at the deployed version): cert-manager v1.21.2, agentgateway v1.7.0 (OSS Go module and Chainguard ecosystem), containerd v2.2.7, opentelemetry-collector-contrib v0.163.2, cloudflared 2026.11.1, tailscale v1.102.4.
+\* advisory id GHSA-rp3h-j77f-q9p4 as returned verbatim by OSV for CVE-2026-95838.
 
-## Excluded as OSV matching artefacts (not real findings)
+## Verified clean (0 OSV records for the queried version)
 
-Both matched the deployed version only because OSV's matchable range carries `introduced: 0` with **no** `fixed` event, while the true affected set sits in a non-standard `custom_ranges` / free-text note. Verified by reading the raw advisory objects:
+| Component | Version | Ecosystem / package queried |
+|---|---|---|
+| cert-manager controller / cainjector / webhook | v1.21.2 | Go, `github.com/cert-manager/cert-manager` |
+| agentgateway OSS (`cr.agentgateway.dev/agentgateway:v1.7.0`, atenet-router / atenet-egress) | 1.7.0 | Go, `github.com/agentgateway/agentgateway` |
+| kagent tools (`ghcr.io/kagent-dev/kagent/tools:0.3.1`) | 0.3.1 | Go, `github.com/kagent-dev/kagent` |
+| OpenTelemetry Collector contrib (agentgateway-system ×2, ate-system) | 0.163.2 / 0.161.0 | Go, `.../opentelemetry-collector-contrib` |
+| OpenTelemetry Collector core | 0.163.2 | Go, `go.opentelemetry.io/collector` |
+| Tailscale (`ghcr.io/tailscale/tailscale:v1.102.4`) | 1.102.4 | Go, `tailscale.com` |
+| rustfs (`rustfs/rustfs:1.0.3`) | 1.0.3 | crates.io, `rustfs` |
 
-- **external-secrets v2.9.0** — GO-2026-5723 / CVE-2026-42875 / GHSA-wv26-88m5-6h59. Actual affected set is "before v2.4.0"; v2.9.0 is **not** affected.
-- **dex v2.45.1** — GO-2024-2476. Actual affected set is "from v2.37.0 before v2.38.0"; v2.45.1 is **not** affected.
+## Not checked (could not map to an OSV package, or budget-prioritised out)
 
-Informational only: an OSV Chainguard advisory for OSS `agentgateway` (CVE-2026-111943 / GO-2026-6809 / CGA-9h28-pm95-cv55, CGA-m9vc-m6qc-jfvh) is fixed in `1.6.0-r3`; this was returned by a probe at version 1.4.0, **not** the deployed version. The deployed `atenet-*` images pin `v1.7.0@sha256:60216aa…` (>1.6.0), so likely unaffected — but the image's apk release revision cannot be confirmed from the tag alone.
+**Closed-source Solo.io / enterprise images — no public Go module to query:**
+- `enterprise-agentgateway/agentgateway-enterprise:2026.12.0` (agentgateway-proxy, bedrock-proxy)
+- `enterprise-agentgateway/enterprise-agentgateway-controller:2026.12.0`
+- `enterprise-agentgateway/ext-auth-service:2026.12.0`, `rate-limiter:2026.12.0`, `waf-server:2026.12.0`
+- `enterprise-agentgateway/redis:8.6.8-alpine` (Redis **server**; the OSV `redis` package I probed is the Python client — unrelated)
+- `solo-enterprise/solo-enterprise-ui-frontend:0.5.18`, `solo-enterprise-ui-backend:0.5.18`, `solo-enterprise-ui-frontend:2026.11.2`
+- `solo-enterprise/solo-enterprise-autoauth:v0.2.2`, `:v0.2.4`
+- `kagent-enterprise/kagent-enterprise-controller:2026.11.2`
+- Substrate/ate `v1.1.0-alpha1-7354c972`: `ateapi`, `atecontroller`, `ate-idp-server`, `atelet`, `kubernetes-secrets` (k8s-credential-provider), `podcertcontroller`
+- `substrate-enterprise/ateworker-gvisor:v1.1.0-alpha1-7354c972` — image and the bundled gVisor sandbox runtime both unchecked
 
-## Recommended actions
+**Base images / datastores — need a distro- or product-specific scanner, not the Go/PyPI module databases:**
+- `python:3.13-slim` (advent-of-cve-mcp, typesafe-jev-mcp), `python:3.11-slim` (agent-desk)
+- `nginx:1.27-alpine` (kagent-ui-tls), `registry:2` (unpinned tag), `public.ecr.aws/docker/library/redis:8.2.3-alpine` (argocd-redis)
+- `clickhouse/clickhouse-server:26.3.62.3-alpine`, `clickhouse/clickhouse-server:26.8.36-alpine`
+- `pgvector/pgvector:pg16`
 
-1. **Argo CD → v3.5.4+** (or the 3.5.x latest). Highest priority: the CRITICAL hook-bypass defeats AppProject namespace/resource restrictions, which is the main multi-tenancy control boundary; the repo-server SSH/SOCKS5 injection reaches a code-exec path. `argocd-server`, `argocd-repo-server`, `argocd-applicationset-controller`, `argocd-notifications-controller` all share this image.
-2. **local-path-provisioner → v0.0.36+** — CRITICAL path traversal + helper-pod template injection; helper pods run with node access to host paths.
-3. **CoreDNS → 1.14.7+** — 12 advisories. Relevance here is plugin/transport dependent: most require exposed DoH/DoQ/DoT/gRPC/TSIG/`etcd`/`transfer` paths, which a single-node cluster typically does not serve. Confirm which plugins are enabled in the `coredns` ConfigMap before treating all as reachable; the fix is still a straight version bump (`registry.k8s.io/coredns/coredns:v1.12.3` → ≥1.14.7).
-4. **Kubernetes v1.36.4** — confirm against the upstream Kubernetes security-release page; OSV's `k8s.io/kubernetes` Go coverage is sparse (only 2 advisories returned for the whole product), so this is *not* evidence of a clean kube. CVE-2025-1767 requires the in-tree Portworx StorageClass — verify it is unused.
-5. Also note hygiene, not CVE: `127.0.0.1:5000/fortigate-mcp:dev` is a mutable private tag, and `python:3.11/3.13-slim`, `registry:2` are unpinned/unpatched bases.
+**Other workload images left out to stay inside the query budget:**
+- `cloudflare/cloudflared:2026.11.1` (cloudflared-kagent)
+- `ghcr.io/agentevals-dev/agentevals:0.15.1` (kagent-agentevals)
+- `127.0.0.1:5000/fortigate-mcp:dev` (locally built, untagged/untraceable)
 
-## Not checked (could not map to an OSV package)
+**Also out of scope:** Talos OS package/BRS CVEs beyond the `talos` Go module, and the `6.18.48-talos` kernel (no OSV OS-kernel coverage from this endpoint).
 
-Closed-source / no public module or distro mapping:
+## Recommended actions (highest first)
 
-- `us-docker.pkg.dev/solo-public/enterprise-agentgateway/*:2026.12.0` — `agentgateway-enterprise` (agentgateway-proxy, bedrock-proxy), `enterprise-agentgateway-controller`, `ext-auth-service`, `rate-limiter`, `waf-server`
-- `us-docker.pkg.dev/solo-public/substrate-enterprise/*:v1.1.0-alpha1-7354c972` — `ateapi`, `atecontroller`, `ate-idp-server`, `kubernetes-secrets`, `ateworker-gvisor`, `podcertcontroller`
-- `us-docker.pkg.dev/solo-public/solo-enterprise/*` — `solo-enterprise-ui-frontend:0.5.18` / `:2026.11.2`, `solo-enterprise-ui-backend:0.5.18`, `solo-enterprise-autoauth:v0.2.2` / `v0.2.4`
-- `us-docker.pkg.dev/solo-public/kagent-enterprise/kagent-enterprise-controller:2026.11.2`
-- `rustfs/rustfs:1.0.3@sha256:9ca9559…`, `ghcr.io/agentevals-dev/agentevals:0.15.1`, `127.0.0.1:5000/fortigate-mcp:dev`
-- `ghcr.io/kagent-dev/kagent/tools:0.3.1` — queried `github.com/kagent-dev/kagent@0.3.1`, no hits, but the module path is unconfirmed, so treat as unverified rather than clean
-
-Outside OSV coverage from this environment (purl/distro queries returned no data — the base-image and OS package layers are therefore unassessed):
-
-- `public.ecr.aws/docker/library/redis:8.2.3-alpine`, `…/redis:8.6.8-alpine`, `nginx:1.27-alpine`, `registry:2`, `python:3.13-slim`, `python:3.11-slim`
-- Talos v1.13.10 host OS, kernel `6.18.48-talos` (not in OSV Go ecosystems)
-
-## Caveats
-
-- Verified inventory came from the Kubernetes API tools only: `kubectl` is **not installed** in this sandbox, so early `kubectl`-based attempts returned empty output and were discarded rather than reported.
-- Image digests were read from workload specs (`deployments`, `output=wide`); pods were listed for liveness but a pod listing is not a source of image versions.
-- "No hits" from OSV means *no matching advisory found for that exact package/version string*, not "no vulnerabilities". It is weakest for `k8s.io/kubernetes` and for anything not built from a public Go module.
+1. **Argo CD → v3.5.4** (CRITICAL AppProject restriction bypass + HIGH repo-server command injection, both pre-existing in the deployed v3.5.3).
+2. **local-path-provisioner → ≥ v0.0.36** (CRITICAL path traversal, HIGH helper-pod template injection).
+3. **containerd → ≥ 2.2.10 via a Talos patch release** (HIGH daemon-crash CVE-2026-95839 plus three MODERATE DoS fixes at 2.2.8/2.2.9/2.2.10).
+4. **CoreDNS → ≥ 1.14.7** (12 advisories at 1.12.3; 9 HIGH). Minimum stopgap if a jump to 1.14.x is not possible: 1.12.4 clears only CVE-2025-58063.
+5. **flannel → v0.28.2** (HIGH cross-node RCE CVE-2026-32241).
+6. Confirm the Kubernetes `k8s.io/kubernetes` GO records (CVE-2025-1767, CVE-2024-7598) against the upstream Kubernetes security-disclosure pages: OSV publishes them with no `fixed` version while still flagging 1.36.4, so the record may be over-broad.
+7. Re-validate the **external-secrets v2.9.0** hit (OSV says fixed in 2.4.0, which is older than what is running — likely a data-quality artefact, not a real regression).
+8. Note the **version skew**: `kube-proxy` image is `v1.34.11` while the control plane/kubelet is `v1.36.4`; align it during the next maintenance pass.
+9. Schedule an image-based scanner (or `grype`-class tooling) for the ~20 images above that cannot be resolved to an OSV package — most of the cluster's actual attack surface (Solo enterprise, Substrate/ate, nginx, python, clickhouse, postgres/pgvector) is currently unmeasured here.
