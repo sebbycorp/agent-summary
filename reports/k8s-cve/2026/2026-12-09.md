@@ -18,7 +18,7 @@
 | containerd (`containerd://2.2.7`, Talos) | 2.2.7 | CVE-2026-95839 / GHSA-vwhp-8p66-mq4f, GO-2026-7007 (daemon crash via malformed digest in subject-annotated image) | HIGH | 2.2.10 |
 | containerd | 2.2.7 | CVE-2026-53495 / GHSA-7jxh-36q5-gcqv, GO-2026-6444 (CRI ExecSync goroutine leak → node DoS) | MODERATE | 2.2.8 |
 | containerd | 2.2.7 | CVE-2026-53493 / GHSA-pg57-6jwg-q645, GO-2026-6597 (image-pull DoS via crafted OCI index graph) | MODERATE | 2.2.9 |
-| containerd | 2.2.7 | CVE-2026-95838 / GHSA-rp3h-j77f-q9p4*, GO-2026-6796 (unpack DoS via repeated opaque whiteouts) | MODERATE | 2.2.8 |
+| containerd | 2.2.7 | CVE-2026-95838 / GHSA-rp3h-j77-q9p4, GO-2026-6796 (unpack DoS via repeated opaque whiteouts) | MODERATE | 2.2.8 |
 | CoreDNS (`registry.k8s.io/coredns/coredns:v1.12.3`) | 1.12.3 | CVE-2025-58063 / GHSA-93mf-426m-g6x9, GO-2025-3942 (DNS cache pinning via etcd lease ID confusion) | HIGH | **1.12.4** (lowest available patch) |
 | CoreDNS | 1.12.3 | CVE-2026-26017, CVE-2026-26018 / GHSA-c9v3-4pv7-87pr, GHSA-h75p-j8xm-m278, GO-2026-4630, GO-2026-4635 (ACL bypass; loop-detection DoS) | HIGH | 1.14.2 |
 | CoreDNS | 1.12.3 | CVE-2026-32934, CVE-2026-32936, CVE-2026-33190, CVE-2026-33489, CVE-2026-35579 / GHSA-2wpx-qpw2-g5h5, GHSA-63cw-r7xf-jmwr, GHSA-qhmp-q7xh-99rh, GHSA-h8mm-c463-wjq3, GHSA-vp29-5652-4fw9 (+GO-2026-4969/-5164/-5583/-5417/-5667) (DoQ backlog DoS; DoH param amplification; TSIG auth bypass on DoT/DoH/DoH3/DoQ/gRPC and on gRPC/QUIC; transfer-stanza lexicographic compare subzone ACL bypass) | HIGH (all) | 1.14.3 |
@@ -32,8 +32,6 @@
 | Talos (`github.com/siderolabs/talos`) | 1.13.10 | CVE-2026-77564 / GHSA-7cxh-94cf-mfp6 (support bundle does not redact registry credentials) | LOW | 1.14.0-alpha.0.0.20260513110206-76080416beee |
 | External Secrets (`ghcr.io/external-secrets/external-secrets:v2.9.0`) | 2.9.0 | CVE-2026-42875 / GO-2026-5723 (namespace isolation bypass in CAProvider ConfigMap resolution for SecretStore) | not stated in OSV | **2.4.0 per OSV — below the installed 2.9.0: record looks mis-modelled, verify upstream before acting** |
 | Dex (`ghcr.io/dexidp/dex:v2.45.1`) | 2.45.1 | CVE-2024-23656 / GO-2024-2476 (discards TLS config; serves TLS 1.0/1.1 + weak ciphers) | not stated in OSV | 2.38.0 — **stale record**: OSV range is `introduced 2.37.0 → fixed 2.38.0`, so 2.45.1 is out of range; treat as not applicable |
-
-\* advisory id GHSA-rp3h-j77f-q9p4 as returned verbatim by OSV for CVE-2026-95838.
 
 ## Verified clean (0 OSV records for the queried version)
 
