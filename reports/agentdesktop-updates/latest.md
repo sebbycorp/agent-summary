@@ -1,59 +1,87 @@
-# agentdesktop-updates - 2026-12-09
+# agentdesktop-updates - 2026-12-10
 
-**v0.8.1 shipped today 07:59Z carrying exactly the two PRs that were under human review yesterday — Cursor policy + telemetry hooks ([#323][p323]) and the gateway-OIDC repeat-tab fix ([#326][p326]); 2 PRs merged, both in the tag, `main` moved `50e84d1` → [`e426690`][c-e42]. Demo against v0.8.1, not `main`.**
+**No new tag - but `main` gained the three things that matter for demos since yesterday: database-backed fleet configuration editing with revision history + rollback ([#280][p280]), a batch of gateway-client fixes (npm Claude Code version, stale Copilot CLI version, relative socket path breaking credential helpers) ([#299][p299]), and Devices-page filters ([#328][p328]). 11 PRs merged in one evening (12-09 17:40Z-23:02Z), 10 of them after yesterday's report; still on v0.8.1.**
 
-Window 2026-12-08 13:40Z → now: `is:pr is:merged merged:>=2026-12-08` → **2** (both `agentdesktop`); `list_commits(since=…)` on `main` → **2**; `website` → **0 commits** (idle since 10-30).
+Window 2026-12-09 → now: `is:pr is:merged merged:>=2026-12-09` → **11** (all `agentdesktop`); `list_commits(since=2026-12-09T14:00Z)` on `main` → same 11; `website` → **0 commits** (idle since 10-30, head `df09a23`).
 
 ## Releases
 
-- **[agentdesktop v0.8.1][r081]** — published **2026-12-09 07:59Z** (stable, not prerelease). Body lists exactly two changes: [#323][p323] (Cursor policy + telemetry hooks, @ibalat) and [#326][p326] (prevent repeated tabs during gw OIDC signin, @peterj); [full changelog `v0.8.0...v0.8.1`][cmp]. Artifacts per the release body: controller image `ghcr.io/agentdesktop-dev/agentdesktop-controller:v0.8.1`, Helm `oci://ghcr.io/agentdesktop-dev/charts/agentdesktop-controller:0.8.1`, amd64/arm64 binaries for Linux/macOS/Windows, **statically-linked headless Linux** binaries (RHEL 8 ok), signed Windows MSIs, notarized macOS PKGs + DMGs, and Sigstore keyless provenance on Linux (`gh attestation verify <FILE> --repo agentdesktop-dev/agentdesktop`).
-- No v0.9.0, no RC, no drafts; **no prereleases at all** in [the release list][rlist]. Prior stables: [v0.8.0][r080] (12-03 18:34Z), [v0.7.0][r070] (11-25), [v0.6.0][r060] (11-06), v0.5.0 (10-23). `website` publishes none.
+- **None in window.** Latest stable remains [v0.8.1][r081] (published 2026-12-09 07:59Z, covered yesterday: Cursor policy/telemetry hooks #323 + gateway-OIDC repeat-tab fix #326). Latest pre-release: **none** - the [release list][rlist] has no prereleases or drafts. Prior stables: [v0.8.0][r080] (12-03), [v0.7.0][r070] (11-25), [v0.6.0][r060] (11-06), [v0.5.0][r050] (10-23). `website` publishes none.
+- **Consequence:** everything below is untagged `main`. The [v0.8.1...main diff][cmp] now contains [#280][p280] + [#299][p299] + [#328][p328] + 8 dependency bumps, so the next tag (v0.8.2 or v0.9.0) will carry DB-backed config - demo against a `main` build or wait for the tag, not against v0.8.1.
 
 ## Highlights
 
-- **Gateway sign-in no longer spams tabs — the fix is now in a tag.** [#326][p326] (@peterj, merged 12-08 20:14Z, [commit `e426690`][c-e42]) extends the [#311][p311] browser-prompt logic to the **separate LLM-gateway OIDC credential flow** and kills a gateway-specific cause: transient token-refresh failures were treated as a rejected refresh token. Interactive sign-in now fires **only** on explicit rejection (HTTP 400/401/403); network/timeout/server/response errors fail the request **without discarding stored tokens or opening a browser**. For a kiosk of Copilot CLI / Claude Code / Pi / OpenCode behind agentgateway that's the difference between "sign in once" and a wall of dead login tabs after an IDP blip.
-- **Cursor is now a managed, reporting agent — first real Cursor story to demo.** [#323][p323] (@ibalat, merged 12-08 20:11:44Z, [commit `d3208c6`][c-d32]) adds `programs.cursor` (system mode only): Cursor's own policy keys (`AllowedTeamId`, `UpdateMode`, …) passed through like `programs.claudeDesktop`, written on macOS to `/Library/Managed Preferences/com.todesktop.230313mzl4w4u92.plist`; with `telemetry.events` the daemon writes Cursor's enterprise `hooks.json` with `sessionStart`/`preToolUse`, reported as `session.new` / `tool.use` via new `hook cursor-session-start` and `hook cursor-pre-tool-use [--include-input]`. Owner-marked files (an MDM-written file is a conflict, left alone); a user-mode daemon reports Cursor **inactive**, and the controller configuration view lists Cursor **without the gateway toggle**.
-- **Fail-open is the safety story to say out loud in demos.** Per the merged description: the hooks "print nothing and always exit 0, so they never decide whether a tool runs" (verified on Cursor 3.32 / `cursor-agent` 2026.12.02), and the author's own test shows `cursor-agent -p` still runs **when the daemon socket is unreachable** — the 12-07 exit-code-2 deny-everything bug found by @yuval-k did not ship.
-- **Platform gaps to be honest about:** Cursor reads **no** system policy file on Linux/Windows, so there those keys are reported inactive unless `daemon.cursor.config` names a file. Still not in this first slice: forwarding the hook's `user_email` (needs proto + controller change), Windows Group Policy, Linux `~/.cursor/policy.json`, and any "restart Cursor" prompt.
-- **Nothing landed in `website`** and no CRD/API surface changed — the only new controller-facing behaviour is OIDC refresh handling plus the Cursor hook/plist writes, so existing gateway and fleet demos stay valid with a version bump. v0.8.1 is a patch on v0.8.0: upgrade is image + chart tag swap (headless Linux binaries and Sigstore provenance also available for RHEL 8 demos).
+- **Fleet configuration is now editable in the browser, with history and rollback - the best new demo beat.** [#280][p280] (@peterj, merged 12-09 17:40Z, [commit `890c1ba`][c-280]) adds opt-in database storage: one-time seed import into an empty revision table, validated saves, optimistic-concurrency conflict detection (409 + "Reload latest" / "Keep my draft"), append-only revision history with author + note, restore-to-draft from any revision, and a post-save rollout panel (applied / failed / rejected / not reported, polled up to 5 min). New web YAML editor plus a Builder tab that round-trips into the YAML without destroying unmanaged keys, comments, `llmGateway.authentication` or `githubOAuth`.
+- **…and it is genuinely opt-in, so today's file-based demos are unaffected.** Chart defaults to `daemonConfigMode: file`; in file mode the UI stays read-only (`PUT` → 405 `read_only_source`, history endpoints → 404) and `daemonConfig` keeps its old meaning. New Helm values: `daemonConfigMode`, `daemonConfigSeedSecret`, `daemonConfigSeedKey` (+ new `values.schema.json`).
+- **Controller config got stricter - check your YAML before upgrading.** `daemonConfig.path` and `daemonConfig.database` are now mutually exclusive, `revision` is only legal with `path`, and a `daemonConfig` block with neither is rejected (`"daemonConfig must contain either path or database"`). An unparseable latest revision no longer stops the controller: it starts with an empty store, keeps devices on cached config, and surfaces `reload_error` in the UI until a valid revision is saved.
+- **New API + RBAC surface to wire into any automation:** `PUT /api/v1/daemon-config`, `GET /api/v1/daemon-config/revisions`, `GET /api/v1/daemon-config/revisions/{revision}`; new permission operations `daemon-config.update` and `daemon-config.list` (admin-read covers `list`, **not** `update`); saves are audited as `daemon-config.update` and roll back if the audit row fails. DB mode needs Postgres/SQLite (new migration `0008_daemon_config_revisions.sql`); replicas share revisions via a 3 s poller.
+- **Gateway clients: three fixes that directly hit the Copilot CLI / Claude Code / Pi / OpenCode story.** [#299][p299] (@ilackarms, merged 12-09 23:02Z, [commit `ee6361a`][c-299]): (a) an npm-installed **Claude Code** reported no version at all - discovery now reads the `@anthropic-ai/claude-code` manifest, and only trusts the native `versions/<v>` layout when the launcher isn't under `node_modules` (nvm/nodenv otherwise polluted it); (b) **Copilot CLI** reported its launcher's stale version - now the higher of the newest complete cached build and the manifest, matching the launcher's own rule, filtered to `universal` + this device's `<os>-<arch>` (musl-aware); (c) a **relative `daemon.socket` wrote a broken socket path into every managed tool's credential-helper command**, because each tool runs its helper from its own cwd - now made absolute at startup.
+- **⚠ Behaviour change to know before an isolated-daemon demo:** a daemon whose own config file sets `telemetry` without `controller` now **refuses to load that file** (previously it installed the hooks and silently answered 424, losing every event). Controller-pushed documents are unaffected - so the breakage is limited to hand-written local/sandbox configs.
+- **Supply chain in the same window:** [#299][p299] bumped `serde_json` 1.0.154 → 1.0.157, closing **RUSTSEC-2026-0649 / -0650 / -0659**, moved off the yanked `serde` 1.0.229 → 1.0.230, and fixed the dependency check that had been failing on `main` (and therefore on every open PR). `deny.toml` now allows `BSL-1.0` (Boost, not BUSL-1.1) for `xxhash-rust`, pulled in by `notify` 9 from [#309][p309]. [#333][p333] took rustls 0.23.46 → 0.23.48 (post-quantum key exchange preferred, P-384 for classical KX) and rcgen 0.14.11 (default ECDSA P-384).
+- **Fleet UI: [#328][p328]** (@ibalat, merged 12-09 21:36Z, [commit `c5bb1c7`][c-328], closes [#327][i327]) - multi-select Status / Platform / Agent / Tools / Configuration filters on the Devices page, OR within a filter, AND across, Any/All tools, per-option counts ("290 of 352"), selection in the URL for deep links. Purely client-side over the existing `GET /api/v1/devices` - the perfect "find one of 352 devices" close.
 
 ## Merged PRs by repo
 
 | Repo | PR # | Title | Author | Merged |
 |---|---|---|---|---|
-| agentdesktop | [#323][p323] | feat(cursor): manage Cursor policy and report telemetry through hooks | @ibalat | 2026-12-08 |
-| agentdesktop | [#326][p326] | prevent repeated tabs during gw oidc signin | @peterj | 2026-12-08 |
+| agentdesktop | [#280][p280] | add database-backed daemon configuration editing | @peterj | 2026-12-09 |
+| agentdesktop | [#299][p299] | fix(daemon): client version discovery, relative socket path, telemetry without a controller | @ilackarms | 2026-12-09 |
+| agentdesktop | [#328][p328] | feat(controller): filter devices by status, platform, agent and tools | @ibalat | 2026-12-09 |
+| agentdesktop | [#333][p333] | build(deps): bump the rust group with 6 updates (rustls, rcgen, sha2, windows-sys) | @dependabot[bot] | 2026-12-09 |
+| agentdesktop | [#337][p337] | build(deps): bump the ui group in /frontend with 10 updates (storybook 11) | @dependabot[bot] | 2026-12-09 |
+| agentdesktop | [#334][p334] | build(deps): bump chainguard/glibc-dynamic `92f18a7` → `4f076ea` | @dependabot[bot] | 2026-12-09 |
+| agentdesktop | [#335][p335] | build(deps): bump library/node 26.13.1 → 26.14.0-bookworm | @dependabot[bot] | 2026-12-09 |
+| agentdesktop | [#336][p336] | build(deps): bump library/node in /examples/enrollment | @dependabot[bot] | 2026-12-09 |
+| agentdesktop | [#331][p331] | build(deps): bump softprops/action-gh-release 3.0.4 → 3.0.5 | @dependabot[bot] | 2026-12-09 |
+| agentdesktop | [#332][p332] | build(deps): bump actions/setup-node 7.1.0 → 7.2.0 | @dependabot[bot] | 2026-12-09 |
+| agentdesktop | [#330][p330] | build(deps): bump taiki-e/install-action 2.90.11 → 2.90.16 | @dependabot[bot] | 2026-12-09 |
 
-`website`: **None in window.** Opened in window: **none** (both PRs above opened 12-03/12-08). [Open-PR query][q-open] shows **16 open**, incl. drafts #308 (goose), #285 (prune inactive devices), #244 (fleet-config API design).
+`website`: **None in window** (no commits since [2026-10-30][c-ws]).
 
 ## Watch list
 
-- **Upgrade omni-viper to `agentdesktop-controller:v0.8.1` + chart `0.8.1` and re-run the gateway demos** — this is the first tag with sane OIDC behaviour.
-- **[#326][p326] + [#288][p288]** (open, @jmcshane, CI `pending` on head `191d67e`): reproduce a transient IDP outage mid-refresh (no tab opens, token survives, later requests recover), then the shared gateway sign-in — one tab across agents, reopen backoff, "Try again" in place. Top pair for kiosks.
-- **[#323][p323] post-merge verification on a real Mac** (author's caveats): real `/Library/Managed Preferences/…` paths were **not** tested (no admin on his device), Windows untested. Check plist contents, MDM-written file flagged as conflict, `session.new`/`tool.use` arriving, and dry-run wording on Linux/Windows.
-- **[#328][p328]** device filters by status/platform/agent/tools (@ibalat, 10 files +1155/−26, closes [#327][i327]): still `blocked`, 0 review threads, author pinged @yuval-k [12-09 13:23Z][c-328]. Client-side over `GET /api/v1/devices` — great for a "find one of 352 devices" beat once it lands; test selection-in-URL deep links and the shared 90 s `isOnline` rule.
-- **Also queued:** [#299][p299] (draft, updated 12-09 00:24Z, CI pending) offline telemetry + relative socket paths, [#108][p108] Windows secret storage, DB-backed daemon config [#280][p280], sandboxed launches [#203][p203], Muse Code [#257][p257], Pi-for-one-user [#196][p196]. No RC staged — expect the next minor to be driven by Cursor follow-ups (`user_email`, Windows GPO) or #328.
+- **Test database mode on omni-viper.** Set `daemonConfigMode: database` (empty `daemonConfig` = start unconfigured, or supply a one-time seed) and exercise: save → rollout counters, simultaneous saves from two admins (one 409, both audited), restore an old revision, invalid YAML → 422 with the draft preserved, and the "1 enrolled daemon is older than this controller" warning. Rolling **file → database does not auto-import the file** - pass its contents as the seed or re-save via the API.
+- **Verify the gateway trio before the next customer kiosk:** [#299][p299] (Copilot CLI cache version vs. `COPILOT_*` env-var cache locations, which the daemon cannot see; multi-user devices report the newest build; a daemon under emulation falls back to the manifest; no `/usr/bin/ldd` → assumed glibc) and open [#288][p288] (@jmcshane, one shared browser sign-in across gateway credential requests, [updated 12-08][u-288]).
+- **Regression check the #299 behaviour change:** any device or lab config that sets `telemetry.events` with no `controller` now fails to load - re-check sandbox/laptop demos that ran the daemon standalone.
+- **[#340][p340]** (@yuval-k, open, `build(controller)`: only require a built UI for release builds, updated 12-09 21:53Z) - affects how you build `main` for demos; watch for CI changes after #280 added a Postgres service to the check job.
+- **Also queued (open, [14 total][q-open]):** [#285][p285] prune inactive devices (draft), [#308][p308] goose support (draft), [#244][p244] fleet-config API design (draft - #280 implements part of it; mode switching tracked in issue [#279][i279]), [#63][p63] per-agent access audits, [#203][p203] sandboxed launches, [#162][p162] per-device PAC, [#257][p257] Muse Code, [#196][p196] Pi for one configured user, [#108][p108] Windows secret storage. No RC staged; the next tag is likely driven by #280's follow-ups.
 
 <!-- links -->
 [r081]: https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1
 [rlist]: https://github.com/agentdesktop-dev/agentdesktop/releases
-[cmp]: https://github.com/agentdesktop-dev/agentdesktop/compare/v0.8.0...v0.8.1
+[cmp]: https://github.com/agentdesktop-dev/agentdesktop/compare/v0.8.1...main
 [r080]: https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.0
 [r070]: https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.7.0
 [r060]: https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.6.0
-[c-e42]: https://github.com/agentdesktop-dev/agentdesktop/commit/e426690ec2ac4a7a2052ebb17aa0896039997604
-[c-d32]: https://github.com/agentdesktop-dev/agentdesktop/commit/d3208c6d465e6ef887d45ca24c61b7044308ff09
-[p323]: https://github.com/agentdesktop-dev/agentdesktop/pull/323
-[p326]: https://github.com/agentdesktop-dev/agentdesktop/pull/326
-[p328]: https://github.com/agentdesktop-dev/agentdesktop/pull/328
-[c-328]: https://github.com/agentdesktop-dev/agentdesktop/pull/328#issuecomment-7552439045
-[i327]: https://github.com/agentdesktop-dev/agentdesktop/issues/327
-[p311]: https://github.com/agentdesktop-dev/agentdesktop/pull/311
-[p288]: https://github.com/agentdesktop-dev/agentdesktop/pull/288
-[p299]: https://github.com/agentdesktop-dev/agentdesktop/pull/299
+[r050]: https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.5.0
 [p280]: https://github.com/agentdesktop-dev/agentdesktop/pull/280
+[c-280]: https://github.com/agentdesktop-dev/agentdesktop/commit/890c1ba69307667ac3356dc71af9f05ea59d7b31
+[p299]: https://github.com/agentdesktop-dev/agentdesktop/pull/299
+[c-299]: https://github.com/agentdesktop-dev/agentdesktop/commit/ee6361a5a97489414fed79177b4d5f7e853d140e
+[p328]: https://github.com/agentdesktop-dev/agentdesktop/pull/328
+[c-328]: https://github.com/agentdesktop-dev/agentdesktop/commit/c5bb1c7445014376a07e0f95e7413891660294d3
+[i327]: https://github.com/agentdesktop-dev/agentdesktop/issues/327
+[p333]: https://github.com/agentdesktop-dev/agentdesktop/pull/333
+[p337]: https://github.com/agentdesktop-dev/agentdesktop/pull/337
+[p334]: https://github.com/agentdesktop-dev/agentdesktop/pull/334
+[p335]: https://github.com/agentdesktop-dev/agentdesktop/pull/335
+[p336]: https://github.com/agentdesktop-dev/agentdesktop/pull/336
+[p331]: https://github.com/agentdesktop-dev/agentdesktop/pull/331
+[p332]: https://github.com/agentdesktop-dev/agentdesktop/pull/332
+[p330]: https://github.com/agentdesktop-dev/agentdesktop/pull/330
+[p309]: https://github.com/agentdesktop-dev/agentdesktop/pull/309
+[p340]: https://github.com/agentdesktop-dev/agentdesktop/pull/340
+[p288]: https://github.com/agentdesktop-dev/agentdesktop/pull/288
+[u-288]: https://github.com/agentdesktop-dev/agentdesktop/pull/288#issueevent
+[p285]: https://github.com/agentdesktop-dev/agentdesktop/pull/285
+[p308]: https://github.com/agentdesktop-dev/agentdesktop/pull/308
+[p244]: https://github.com/agentdesktop-dev/agentdesktop/pull/244
+[i279]: https://github.com/agentdesktop-dev/agentdesktop/issues/279
+[p63]: https://github.com/agentdesktop-dev/agentdesktop/pull/63
 [p203]: https://github.com/agentdesktop-dev/agentdesktop/pull/203
+[p162]: https://github.com/agentdesktop-dev/agentdesktop/pull/162
 [p257]: https://github.com/agentdesktop-dev/agentdesktop/pull/257
 [p196]: https://github.com/agentdesktop-dev/agentdesktop/pull/196
 [p108]: https://github.com/agentdesktop-dev/agentdesktop/pull/108
 [q-open]: https://github.com/agentdesktop-dev/agentdesktop/pulls?q=is%3Apr+is%3Aopen
+[c-ws]: https://github.com/agentdesktop-dev/website/commit/df09a2304e0264ed406fe349e5f1bc0a9ac00626
