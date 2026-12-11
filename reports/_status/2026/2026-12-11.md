@@ -1,6 +1,6 @@
 # _status - 2026-12-11
 
-2 of 7 scheduled reports missing: redteam-posture (no directory at all) and agentgateway-updates (latest.md still dated 2026-12-10) — plus fortiguard-cve published today but its dated file landed outside `2026/`, so 4 of 8 directories are fully clean today.
+3 of 7 scheduled reports missing: redteam-posture (no `reports/redteam-posture/` directory at all), agentgateway-updates (STALE — `latest.md` still dated 2026-12-10, no 12-11 run) and fortiguard-cve (`latest.md` is dated today but `2026/2026-12-11.md` is absent — the dated file landed one level too high). The other 4 scheduled reports and the extra advent-of-cve all published today.
 
 | Report | Schedule | Status | Report date | Verdict |
 | --- | --- | --- | --- | --- |
