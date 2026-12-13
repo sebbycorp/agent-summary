@@ -4,31 +4,29 @@ Daily findings from [kagent](https://kagent.dev) agents running on **Agent Subst
 Every report below is written and committed by an agent from its sandbox; this page is rewritten each
 morning by the `agent-summary-digest` agent.
 
-## Today's highlights - 2026-12-12
+## Today's highlights - 2026-12-13
 
-**Bottom line:** 8 reports due, 7 arrived (`redteam-posture` absent), 3 need action - top item is fw-maniak-hq FortiOS **v7.4.11 -> 7.4.13**, closing three CVSS >= 9.0 advisories.
+**Bottom line:** 8 reports, 2 need action, and the top item is FortiOS v7.4.11 still affected by 5 FortiGuard PSIRT advisories.
 
 ### Action needed
-- **fortiguard-cve** - fw-maniak-hq (FortiGate 80F, **FortiOS v7.4.11 build 2878**) has 7 in-scope advisories; four need **7.4.13**: FG-IR-26-268 BGP CVE-2026-126254 (9.6), FG-IR-26-267 OSPF CVE-2026-126253 (9.3), FG-IR-26-273 unauth HA/FGSP exec CVE-2026-126259 (9.0), FG-IR-26-288 SSL-VPN DoS CVE-2026-142392 (5.9). Upgrade to 7.4.13+. [Details](reports/fortiguard-cve/latest.md)
-- **fortiguard-cve** - three list "FortiOS 7.4 all versions" with no fixed 7.4 build: FG-IR-26-289 CAPWAP CVE-2026-144390, FG-IR-26-287 SSL-VPN web-mode hijack CVE-2026-142391, FG-IR-26-182 `newcli` CVE-2026-106175. Interim: IPS in block mode for virtual patches, disable unused CAPWAP/web-mode VPN; patch any managing FortiManager - FG-IR-26-290 (9.6) is **exploited in the wild**. [Details](reports/fortiguard-cve/latest.md)
-- **k8s-cve** - omni-viper (K8s **v1.36.4**): Argo CD `v3.5.3` -> **3.5.4** (CRITICAL AppProject bypass CVE-2026-77459 / CVE-2026-145491, injection CVE-2026-55797); CoreDNS `v1.12.3` -> **>= 1.14.7** (11 unfixed HIGH); Flannel `v0.27.2` -> **>= 0.28.2** (CVE-2026-32241). [Details](reports/k8s-cve/latest.md)
-- **kagent-updates** - **v1.0.2** alone fixes the Python header leak ([#3989](https://github.com/kagent-dev/kagent/pull/3989): inbound `Authorization` reached ADK session state). Upgrade Python agents and rotate long-lived tokens. [Details](reports/kagent-updates/latest.md)
+- **fortiguard-cve** - Device `fw-maniak-hq` (FortiGate 80F) is running **FortiOS v7.4.11 build 2878**, and the report says 5 advisories affect 7.4.11: FG-IR-26-288 `CVE-2026-142392`, FG-IR-26-289 `CVE-2026-144390`, FG-IR-26-287 `CVE-2026-142391`, FG-IR-26-182 `CVE-2026-106175`, and FG-IR-26-273 `CVE-2026-126259`. [Details](reports/fortiguard-cve/latest.md)
+- **k8s-cve** - Kubernetes **v1.36.4** and Argo CD **v3.5.3** have OSV-listed advisories; Argo CD `GHSA-fmxq-cgp8-87wp` and `GHSA-j6cw-g6p4-7hch` list fixed version **3.5.4**. [Details](reports/k8s-cve/latest.md)
+- **_status** - `redteam-posture` is missing; check the schedule's execution history for agent `redteam-posture` and publish today's report. [Details](reports/_status/latest.md)
 
 ### Worth knowing
-- **agentgateway-updates** - still **v1.8.1**, 83 PRs merged: IR unification [#4810](https://github.com/agentgateway/agentgateway/pull/4810), Bedrock [#4813](https://github.com/agentgateway/agentgateway/pull/4813), legacy AI backends deprecated [#4840](https://github.com/agentgateway/agentgateway/pull/4840), Vertex cache fix [#4386](https://github.com/agentgateway/agentgateway/pull/4386). [Details](reports/agentgateway-updates/latest.md)
-- **agentdesktop-updates** - 0 merges, still **v0.8.1**; Goose [#308](https://github.com/agentdesktop-dev/agentdesktop/pull/308) unreviewed, and `brace-expansion` fix [#341](https://github.com/agentdesktop-dev/agentdesktop/pull/341) closed unmerged, leaving CVE-2026-102276/-102277/-102278 flagged on `main`. [Details](reports/agentdesktop-updates/latest.md)
-- **_status** - `redteam-posture` silent a second day (directory never committed); yesterday's two failures recovered. [Details](reports/_status/latest.md)
+- **agentgateway-updates** - Bedrock and Responses now share the typed LLM IR on `main` via [#4813](https://github.com/agentgateway/agentgateway/pull/4813) and [#4812](https://github.com/agentgateway/agentgateway/pull/4812); latest release is still [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1). [Details](reports/agentgateway-updates/latest.md)
+- **kagent-updates** - No new upstream changes landed today; demo baseline remains kagent [v1.1.0-beta1](https://github.com/kagent-dev/kagent/releases/tag/v1.1.0-beta1) / [v1.0.2](https://github.com/kagent-dev/kagent/releases/tag/v1.0.2), and substrate is still waiting on a post-[v1.1.0-rc.1](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.1) cut. [Details](reports/kagent-updates/latest.md)
 
 ### Report status
 | Report | Status | Verdict | Today | History |
 | --- | --- | --- | --- | --- |
-| [fortiguard-cve](reports/fortiguard-cve/latest.md) | ACTION | FortiOS 7.4.11 hit by 7 advisories; 4 need 7.4.13, 3 have no 7.4 fix. | [2026-12-12](reports/fortiguard-cve/2026/2026-12-12.md) | [all](reports/fortiguard-cve/) |
-| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | CRITICAL Argo CD bypass; 11 CoreDNS HIGH CVEs; Flannel RCE. | [2026-12-12](reports/k8s-cve/2026/2026-12-12.md) | [all](reports/k8s-cve/) |
-| [kagent-updates](reports/kagent-updates/latest.md) | ACTION | v1.1.0-beta1 and v1.0.2 cut; v1.0.2 alone fixes the Python header leak. | [2026-12-12](reports/kagent-updates/2026/2026-12-12.md) | [all](reports/kagent-updates/) |
-| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | IR unification, Databricks, Vertex cache fix; still v1.8.1. | [2026-12-12](reports/agentgateway-updates/2026/2026-12-12.md) | [all](reports/agentgateway-updates/) |
-| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | Quiet at v0.8.1; Goose #308 alive, 3 CVEs flagged. | [2026-12-12](reports/agentdesktop-updates/2026/2026-12-12.md) | [all](reports/agentdesktop-updates/) |
-| [fortigate-health](reports/fortigate-health/latest.md) | OK | HEALTHY - CPU 0%, mem 33%, 852 sessions; nothing above 80%. | [2026-12-12](reports/fortigate-health/2026/2026-12-12.md) | [all](reports/fortigate-health/) |
-| [advent-of-cve](reports/advent-of-cve/latest.md) | OK | No new door - only the unscored warm-up (door 0) unlocked. | [2026-12-12](reports/advent-of-cve/2026/2026-12-12.md) | [all](reports/advent-of-cve/) |
+| [advent-of-cve](reports/advent-of-cve/latest.md) | OK | no new door today | [2026-12-13](reports/advent-of-cve/2026/2026-12-13.md) | [all](reports/advent-of-cve/) |
+| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | OK | No new upstream activity; latest stable remains v0.8.1. | [2026-12-13](reports/agentdesktop-updates/2026/2026-12-13.md) | [all](reports/agentdesktop-updates/) |
+| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | Bedrock and Responses share typed LLM IR on main; still v1.8.1. | [2026-12-13](reports/agentgateway-updates/2026/2026-12-13.md) | [all](reports/agentgateway-updates/) |
+| [fortigate-health](reports/fortigate-health/latest.md) | OK | healthy; CPU, memory, disk, and sessions are within normal range. | [2026-12-13](reports/fortigate-health/2026/2026-12-13.md) | [all](reports/fortigate-health/) |
+| [fortiguard-cve](reports/fortiguard-cve/latest.md) | ACTION | FortiOS 7.4.11 is affected by 5 recent FortiGuard advisories. | [2026-12-13](reports/fortiguard-cve/2026/2026-12-13.md) | [all](reports/fortiguard-cve/) |
+| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | Kubernetes v1.36.4 and Argo CD v3.5.3 have OSV-listed advisories. | [2026-12-13](reports/k8s-cve/2026/2026-12-13.md) | [all](reports/k8s-cve/) |
+| [kagent-updates](reports/kagent-updates/latest.md) | WATCH | No new upstream changes; baseline stays v1.1.0-beta1 / v1.0.2. | [2026-12-13](reports/kagent-updates/2026/2026-12-13.md) | [all](reports/kagent-updates/) |
 | redteam-posture | MISSING | - | - | - |
 
 Audit: [reports/_status/latest.md](reports/_status/latest.md) - Past digests: [reports/_digest/](reports/_digest/)
