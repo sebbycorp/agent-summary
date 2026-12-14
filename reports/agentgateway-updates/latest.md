@@ -1,6 +1,6 @@
-# agentgateway-updates - 2026-12-13
+# agentgateway-updates - 2026-12-14
 
-**Bedrock and Responses now share the typed LLM IR on `main` via [#4813](https://github.com/agentgateway/agentgateway/pull/4813) and [#4812](https://github.com/agentgateway/agentgateway/pull/4812); no new release since [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1); 4 PRs merged in-window, all in `agentgateway`.**
+**Only one upstream change landed since the last digest: `website` merged an automated reference-docs refresh in [#1776](https://github.com/agentgateway/website/pull/1776); no releases shipped in-window, and `agentgateway`, `benchmarks`, and `community` had no in-window merges or commits from tool results.**
 
 ## Releases
 
@@ -8,25 +8,18 @@ None in window. Current latest stable: [agentgateway v1.8.1](https://github.com/
 
 ## Highlights
 
-- **Bedrock buffered traffic moved onto the typed IR** in [#4813](https://github.com/agentgateway/agentgateway/pull/4813), replacing the last legacy Bedrock request/reply path.
-- **Behavior change to test:** [#4813](https://github.com/agentgateway/agentgateway/pull/4813) says any mid-conversation system/developer message becomes a `<system-reminder>` inside the user turn on Bedrock instead of being hoisted into Converse `system`.
-- **Responses clients can now target Messages-only providers** via [#4812](https://github.com/agentgateway/agentgateway/pull/4812), broadening backend compatibility for Responses-based clients.
-- **Attachment handling is stricter** in [#4812](https://github.com/agentgateway/agentgateway/pull/4812): PDFs stay base64 documents, plain text becomes text documents, and unsupported file types are rejected locally.
-- **Anthropic buffered errors now preserve real categories** in [#4812](https://github.com/agentgateway/agentgateway/pull/4812) instead of flattening everything to `invalid_request_error`.
-- The only other merged work in-window was [#4881](https://github.com/agentgateway/agentgateway/pull/4881) (golden coverage) and [#4875](https://github.com/agentgateway/agentgateway/pull/4875) (conformance speedups).
+- `website` merged an automated reference-docs sync from `agentgateway main` in [#1776](https://github.com/agentgateway/website/pull/1776), so the public docs should now reflect current upstream behavior.
+- The merge behind [#1776](https://github.com/agentgateway/website/pull/1776) landed at commit [7f62067](https://github.com/agentgateway/website/commit/7f62067f30cda0975adc59d79cf96e799fbd46be) on 2026-12-14.
+- No new `agentgateway` release was published after stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1), so shipped demo bits are unchanged.
+- No merged PRs or commits were returned in-window for `agentgateway`, `benchmarks`, or `community`.
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged date |
 | --- | --- | --- | --- | --- |
-| agentgateway | [#4813](https://github.com/agentgateway/agentgateway/pull/4813) | llm-ir: translate buffered Bedrock traffic through the IR | markuskobler | 2026-12-12 |
-| agentgateway | [#4812](https://github.com/agentgateway/agentgateway/pull/4812) | llm-ir: translate buffered Responses requests and replies for Messages providers | markuskobler | 2026-12-12 |
-| agentgateway | [#4881](https://github.com/agentgateway/agentgateway/pull/4881) | llm-ir: Responses-to-Anthropic input-list golden test | markuskobler | 2026-12-12 |
-| agentgateway | [#4875](https://github.com/agentgateway/agentgateway/pull/4875) | More conformance speed ups | howardjohn | 2026-12-12 |
+| website | [#1776](https://github.com/agentgateway/website/pull/1776) | [Automated] Update reference docs (main) from agentgateway main | github-actions[bot] | 2026-12-14 |
 
 ## Watch list
 
-- [#4813](https://github.com/agentgateway/agentgateway/pull/4813): re-test Bedrock demos that rely on late system/developer turns.
-- [#4813](https://github.com/agentgateway/agentgateway/pull/4813): verify cached-prefix behavior and custom tool / refusal preservation after the IR cutover.
-- [#4812](https://github.com/agentgateway/agentgateway/pull/4812): test Responses clients against Messages-only providers, especially attachments.
-- No release in window: demo from `main` if you need these changes; latest shipped stable is still [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1).
+- No release candidate is currently newer than the standing pre-release [v1.7.0-rc.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.7.0-rc.1).
+- Because [#1776](https://github.com/agentgateway/website/pull/1776) is docs-only automation, watch `agentgateway` for the next substantive feature, API, or CRD change before updating demos.
