@@ -1,4 +1,4 @@
-# agentdesktop-updates - 2026-12-14
+# agentdesktop-updates - 2026-12-15
 
 No new upstream activity since the last report: 0 releases, 0 merged PRs, and 0 commits across `agentdesktop` and `website`; latest stable remains [v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1), so the agentgateway story for Copilot CLI, Claude Code, Pi, and OpenCode is unchanged.
 
@@ -10,9 +10,9 @@ No new upstream activity since the last report: 0 releases, 0 merged PRs, and 0 
 
 ## Highlights
 
-- No repositories in `agentdesktop-dev` were pushed on or after 2026-12-13: [org repo search](https://github.com/search?q=org%3Aagentdesktop-dev+pushed%3A%3E%3D2026-12-13&type=repositories).
-- No merged PRs landed in `agentdesktop` on or after 2026-12-13: [merged PR search](https://github.com/search?q=org%3Aagentdesktop-dev+repo%3Aagentdesktop-dev%2Fagentdesktop+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-13&type=pullrequests).
-- No merged PRs landed in `website` on or after 2026-12-13: [merged PR search](https://github.com/search?q=org%3Aagentdesktop-dev+repo%3Aagentdesktop-dev%2Fwebsite+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-13&type=pullrequests).
+- No repositories in `agentdesktop-dev` were pushed on or after 2026-12-14: [org repo search](https://github.com/search?q=org%3Aagentdesktop-dev+pushed%3A%3E%3D2026-12-14&type=repositories).
+- No merged PRs landed in `agentdesktop` on or after 2026-12-14: [merged PR search](https://github.com/search?q=org%3Aagentdesktop-dev+repo%3Aagentdesktop-dev%2Fagentdesktop+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-14&type=pullrequests).
+- No merged PRs landed in `website` on or after 2026-12-14: [merged PR search](https://github.com/search?q=org%3Aagentdesktop-dev+repo%3Aagentdesktop-dev%2Fwebsite+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-14&type=pullrequests).
 - No commits reached `main` in `agentdesktop` during the window, so there are no new agentgateway integration changes for Copilot CLI, Claude Code, Pi, or OpenCode to retest today.
 - No commits reached `main` in `website` during the window, so docs/demo guidance for agentgateway remains unchanged.
 - Demo baseline is still the latest shipped stable [v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1); no newer stable or RC is published in the release feed: [releases](https://github.com/agentdesktop-dev/agentdesktop/releases).
