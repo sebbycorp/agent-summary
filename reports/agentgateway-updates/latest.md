@@ -1,6 +1,6 @@
-# agentgateway-updates - 2026-12-15
+# agentgateway-updates - 2026-12-16
 
-**agentgateway landed a meaningful observability migration knob plus MCP hardening and UI/demo improvements; `website` also shipped new Elastic observability docs, with no new releases in-window.**
+**agentgateway merged a substantial auth flow for Workload Authorization Grants, advanced Gemini/native LLM handling and CRD/controller changes, while `website` shipped docs and UX updates; no new releases landed in-window.**
 
 ## Releases
 
@@ -8,34 +8,38 @@ None in window. Current latest stable: [agentgateway v1.8.1](https://github.com/
 
 ## Highlights
 
-- `agentgateway` added [`otelAttributeNames`](https://github.com/agentgateway/agentgateway/pull/4823) to let operators migrate OTel output from legacy field names to `agw.*` and semconv-aligned attributes without breaking dashboards immediately; this matters for demo environments that ship logs/spans to shared backends.
-- The observability change in [#4823](https://github.com/agentgateway/agentgateway/pull/4823) explicitly supports phased migration modes (`legacy`, `duplicate`, `latest`), so field engineers can test newer telemetry naming before changing saved queries.
-- MCP traffic handling was tightened in [`mcp: require single-valued MCP routing and session headers`](https://github.com/agentgateway/agentgateway/pull/4940), reducing ambiguity in repeated routing/session headers that could affect proxy behavior during demos.
-- The UI gained an [MCP client setup page](https://github.com/agentgateway/agentgateway/pull/4773), which should make MCP onboarding easier in live walkthroughs and workshops.
-- The UI also added [sparklines next to models](https://github.com/agentgateway/agentgateway/pull/4939), improving quick visual inspection of model activity in demos.
-- `website` merged [Elastic standalone and Kubernetes observability guides](https://github.com/agentgateway/website/pull/1478), giving a concrete docs path for showing agentgateway with Elastic-based monitoring stacks.
-- `website` also merged a [docs theme upgrade to Hextra v0.13](https://github.com/agentgateway/website/pull/1694), so expect minor doc UX changes when sharing docs live.
-- Controller/runtime robustness also improved via [status message length bounding](https://github.com/agentgateway/agentgateway/pull/4932), [remote fetch TLS policy selection fixes](https://github.com/agentgateway/agentgateway/pull/4933), and [skip-on-marshal-failure xDS behavior](https://github.com/agentgateway/agentgateway/pull/4941).
+- `agentgateway` added [workloadAuthorizationGrant backend auth for WAG](https://github.com/agentgateway/agentgateway/pull/4934), implementing a two-leg exchange around the Workload Authorization Grant draft so the gateway can exchange workload credentials for upstream access tokens; that is a meaningful new auth story to validate in platform demos.
+- The same [#4934](https://github.com/agentgateway/agentgateway/pull/4934) explicitly does **not** fit existing `crossAppAccess` or `oauthTokenExchange` flows, which makes it a watch item for anyone demoing workload identity patterns or migration paths.
+- Gemini routing changed materially in [send buffered Messages and Responses requests to native Gemini](https://github.com/agentgateway/agentgateway/pull/4886): buffered traffic now uses native `generateContent`, image URLs are translated to `fileData`, and some tool/error behaviors were aligned. That should be regression-tested for multimodal and tool-calling demos.
+- LLM request validation tightened in [#4953](https://github.com/agentgateway/agentgateway/pull/4953): Responses requests that rely on OpenAI-stored state are now refused consistently instead of being silently stripped on non-OpenAI routes. This matters when showing cross-provider portability.
+- Controller observability improved via [client-go REST metrics enablement](https://github.com/agentgateway/agentgateway/pull/4848), giving better Kubernetes API visibility for control-plane troubleshooting in demos.
+- CRD generation changed in [#4976](https://github.com/agentgateway/agentgateway/pull/4976) to apply validation markers to list items, which could alter schema enforcement and is worth checking against existing sample resources.
+- Model-source reconciliation now allows [provider policies and backend references](https://github.com/agentgateway/agentgateway/pull/4978), potentially expanding what generated config can wire up automatically in examples.
+- `website` merged [GreptimeDB observability guides](https://github.com/agentgateway/website/pull/1609), [AI assistant install docs tweaks](https://github.com/agentgateway/website/pull/1811), and [version-tree build changes](https://github.com/agentgateway/website/pull/1810), useful when sharing observability setup and docs navigation live.
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged date |
 | --- | --- | --- | --- | --- |
-| agentgateway | [#4823](https://github.com/agentgateway/agentgateway/pull/4823) | telemetry: add otelAttributeNames to switch OTel outputs to agw.* and semconv attribute names | krisztianfekete | 2026-12-14 |
-| agentgateway | [#4940](https://github.com/agentgateway/agentgateway/pull/4940) | mcp: require single-valued MCP routing and session headers | howardjohn | 2026-12-14 |
-| agentgateway | [#4773](https://github.com/agentgateway/agentgateway/pull/4773) | ui: add client setup page for mcp | howardjohn | 2026-12-14 |
-| website | [#1478](https://github.com/agentgateway/website/pull/1478) | docs: add Elastic standalone and Kubernetes observability guides | haowu1234 | 2026-12-15 |
-| website | [#1694](https://github.com/agentgateway/website/pull/1694) | Bump docs-theme-extras to v0.9.0 (Hextra v0.13) | kristin-kronstain-brown | 2026-12-14 |
-| agentgateway | [#4939](https://github.com/agentgateway/agentgateway/pull/4939) | ui: show sparkline next to models | howardjohn | 2026-12-14 |
-| agentgateway | [#4941](https://github.com/agentgateway/agentgateway/pull/4941) | krtxds: skip resources that fail to marshal | howardjohn | 2026-12-14 |
-| agentgateway | [#4933](https://github.com/agentgateway/agentgateway/pull/4933) | controller: skip policies without backend.tls when resolving remote fetch TLS | howardjohn | 2026-12-14 |
-| agentgateway | [#4932](https://github.com/agentgateway/agentgateway/pull/4932) | controller: bound status condition message length | howardjohn | 2026-12-14 |
-| agentgateway | [#4937](https://github.com/agentgateway/agentgateway/pull/4937) | celx: build form.decode lists in linear time | howardjohn | 2026-12-14 |
-| agentgateway | +27 more | https://github.com/search?q=org%3Aagentgateway+repo%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-14&type=pullrequests |  |  |
+| agentgateway | [#4934](https://github.com/agentgateway/agentgateway/pull/4934) | auth: add workloadAuthorizationGrant backend auth for WAG | christian-posta | 2026-12-16 |
+| agentgateway | [#4886](https://github.com/agentgateway/agentgateway/pull/4886) | llm: send buffered Messages and Responses requests to native Gemini | markuskobler | 2026-12-15 |
+| agentgateway | [#4953](https://github.com/agentgateway/agentgateway/pull/4953) | llm: refuse Responses requests that point at OpenAI stored state | markuskobler | 2026-12-15 |
+| agentgateway | [#4848](https://github.com/agentgateway/agentgateway/pull/4848) | controller: Enable client-go REST metrics in controller | dongjiang1989 | 2026-12-15 |
+| agentgateway | [#4978](https://github.com/agentgateway/agentgateway/pull/4978) | controller: let model sources add provider policies and backend references | howardjohn | 2026-12-15 |
+| agentgateway | [#4976](https://github.com/agentgateway/agentgateway/pull/4976) | crdgen: apply validation markers to list items | howardjohn | 2026-12-15 |
+| agentgateway | [#4946](https://github.com/agentgateway/agentgateway/pull/4946) | Allow config writes to wait for reload | howardjohn | 2026-12-16 |
+| agentgateway | [#4948](https://github.com/agentgateway/agentgateway/pull/4948) | Grant core | christian-posta | 2026-12-15 |
+| agentgateway | [#4977](https://github.com/agentgateway/agentgateway/pull/4977) | ui: modernize all the forms | howardjohn | 2026-12-15 |
+| website | [#1609](https://github.com/agentgateway/website/pull/1609) | docs: add GreptimeDB LLM observability integration guides | killme2008 | 2026-12-15 |
+| website | [#1811](https://github.com/agentgateway/website/pull/1811) | AI assistant page: install skills with --project -y | kristin-kronstain-brown | 2026-12-15 |
+| website | [#1810](https://github.com/agentgateway/website/pull/1810) | Stop building frozen version trees | kristin-kronstain-brown | 2026-12-15 |
+| website | [#1812](https://github.com/agentgateway/website/pull/1812) | blog: don't show a post's image twice on its card | christian-posta | 2026-12-15 |
+| agentgateway | +12 more | https://github.com/search?q=org%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-15&type=pullrequests |  |  |
 
 ## Watch list
 
-- Test `config.otelAttributeNames` from [#4823](https://github.com/agentgateway/agentgateway/pull/4823) on `omni-viper` before changing any observability dashboards or OTLP pipelines, especially if they key off legacy unnamespaced fields.
-- Re-test MCP clients against the stricter header validation in [#4940](https://github.com/agentgateway/agentgateway/pull/4940), particularly anything that may duplicate `Mcp-Session-Id` or related routing headers through proxies.
-- Exercise the new MCP setup UX from [#4773](https://github.com/agentgateway/agentgateway/pull/4773) in demos to confirm it matches current recommended agent/client flows.
-- No newer release candidate appeared beyond [v1.7.0-rc.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.7.0-rc.1); shipped demo binaries remain on the same release line.
+- Test the new WAG flow from [#4934](https://github.com/agentgateway/agentgateway/pull/4934) against real workload identity providers before demoing it; the PR description calls out behavior that existing `crossAppAccess` and `oauthTokenExchange` paths do not cover.
+- Re-run Gemini, multimodal, and tool-calling scenarios after [#4886](https://github.com/agentgateway/agentgateway/pull/4886), especially any demo that relies on buffered requests or remote image URLs.
+- Verify clients do not depend on OpenAI-stored Responses state when routed elsewhere after [#4953](https://github.com/agentgateway/agentgateway/pull/4953); failing requests may now surface where behavior was previously silent.
+- Check generated CRDs and sample manifests after [#4976](https://github.com/agentgateway/agentgateway/pull/4976) for tighter validation on list items.
+- No newer release candidate appeared beyond [v1.7.0-rc.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.7.0-rc.1); release testing remains on the current published line.
