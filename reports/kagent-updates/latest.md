@@ -1,53 +1,49 @@
-# kagent-updates - 2026-12-16
+# kagent-updates - 2026-12-17
 
-**Substrate v1.1.0-rc.4 shipped with new P-384/ES384 crypto defaults and agentgateway upgrade coverage; kagent landed A2A dedupe plus streamed-artifact persistence changes, with EgressPolicy/API and egress/TLS changes still worth retesting on kagent Enterprise alpha12 / Agent Substrate 0.6 on omni-viper.**
+**Substrate v1.1.0-rc.4 shipped; kagent merged cross-namespace WorkerPool support plus watch-scope simplification, and docs added EgressPolicy/auth plus OTLP bridgeLogs guidance that should be retested against kagent Enterprise alpha12 / Agent Substrate 0.6 on omni-viper.**
 
-Window: since 2026-12-15 (prev `latest.md`). Today 2026-12-16 (Toronto).
+Window: since 2026-12-16 (prev `latest.md`). Today 2026-12-17 (Toronto).
 
 ## Releases
 
-- **substrate** — [v1.1.0-rc.4](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4) — 2026-12-15 — new RC cut after P-384/ES384 crypto work and agentgateway upgrade-e2e coverage updates. ([release](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4))
-- **website** — [v1.0.2](https://github.com/kagent-dev/website/releases/tag/v1.0.2) — 2026-12-15 — docs release for kagent 1.0.2. ([release](https://github.com/kagent-dev/website/releases/tag/v1.0.2))
-- **website** — [v1.1.0-beta2](https://github.com/kagent-dev/website/releases/tag/v1.1.0-beta2) — 2026-12-15 — docs release for kagent 1.1.0-beta2. ([release](https://github.com/kagent-dev/website/releases/tag/v1.1.0-beta2))
+- **substrate** — [v1.1.0-rc.4](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4) — 2026-12-15 — latest Substrate RC; release notes include CA-bundle upstream TLS trust and servicedns CA backport context. [link](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4)
+- **website** — [v1.0.2](https://github.com/kagent-dev/website/releases/tag/v1.0.2) — 2026-12-15 — stable docs snapshot with 1.0.2 references and EgressPolicy/UI docs updates. [link](https://github.com/kagent-dev/website/releases/tag/v1.0.2)
+- **website** — [v1.1.0-beta2](https://github.com/kagent-dev/website/releases/tag/v1.1.0-beta2) — 2026-12-15 — beta docs snapshot aligned to kagent beta2 references. [link](https://github.com/kagent-dev/website/releases/tag/v1.1.0-beta2)
 
 Current latest tags to track:
-- **kagent stable:** [v1.0.2](https://github.com/kagent-dev/kagent/releases/tag/v1.0.2); **prerelease:** [v1.1.0-beta2](https://github.com/kagent-dev/kagent/releases/tag/v1.1.0-beta2).
-- **substrate stable:** [v1.0.1](https://github.com/kagent-dev/substrate/releases/tag/v1.0.1); **prerelease:** [v1.1.0-rc.4](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4).
-- **website stable:** [v1.0.2](https://github.com/kagent-dev/website/releases/tag/v1.0.2); **prerelease:** [v1.1.0-beta2](https://github.com/kagent-dev/website/releases/tag/v1.1.0-beta2).
-- **tools stable:** [v0.3.2](https://github.com/kagent-dev/tools/releases/tag/v0.3.2); no current prerelease seen in latest page. ([release](https://github.com/kagent-dev/tools/releases/tag/v0.3.2))
+- **kagent stable:** [v1.0.2](https://github.com/kagent-dev/kagent/releases/tag/v1.0.2); **prerelease:** [v1.1.0-beta2](https://github.com/kagent-dev/kagent/releases/tag/v1.1.0-beta2)
+- **substrate stable:** [v1.0.1](https://github.com/kagent-dev/substrate/releases/tag/v1.0.1); **prerelease:** [v1.1.0-rc.4](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4)
+- **website stable:** [v1.0.2](https://github.com/kagent-dev/website/releases/tag/v1.0.2); **prerelease:** [v1.1.0-beta2](https://github.com/kagent-dev/website/releases/tag/v1.1.0-beta2)
+- **tools stable:** [v0.3.2](https://github.com/kagent-dev/tools/releases/tag/v0.3.2); no current prerelease seen. [link](https://github.com/kagent-dev/tools/releases/tag/v0.3.2)
 
 ## Highlights
 
-- **New Substrate RC to test forward:** [substrate v1.1.0-rc.4](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4) is now the freshest Agent Substrate prerelease, superseding rc.3 for pre-GA validation.
-- **Crypto posture changed in Substrate 1.1 line:** [PR #226](https://github.com/kagent-dev/substrate/pull/226), [PR #227](https://github.com/kagent-dev/substrate/pull/227), and [PR #229](https://github.com/kagent-dev/substrate/pull/229) move signing/cert defaults toward ES384/P-384, including JWT signing keys, root cert defaults, PodCertificateRequests, and MITM leaf certs. That is worth compatibility testing anywhere alpha12 / Substrate 0.6 integrations assume P-256-era trust material.
-- **Upgrade testing pivoted to agentgateway:** [PR #234](https://github.com/kagent-dev/substrate/pull/234) changes `upgrade-e2e` to use `agentgateway`, explicitly because Envoy-only failures blocked release cutting after the P-384 worker-cert changes. That matters directly for omni-viper upgrade confidence.
-- **A2A request dedupe is stricter now:** [kagent PR #4020](https://github.com/kagent-dev/kagent/pull/4020) rejects task-opening A2A sends that reuse a `messageId` with different content, while still allowing identical retries to return the original task. Important if demos or clients retry with unstable payloads.
-- **Task-store persistence got a new feature flag:** [kagent PR #3934](https://github.com/kagent-dev/kagent/pull/3934) adds `config.sessions.incrementalArtifactSaves`, letting streamed artifact chunks persist as events instead of rewriting the full task. It is off by default, but rollout/rollback behavior is explicitly version-sensitive.
-- **Enterprise-relevant token-exchange guidance landed in docs/blog:** [website PR #844](https://github.com/kagent-dev/website/pull/844) adds a post covering RFC 8693 token exchange, token passthrough, and Solo Enterprise on-behalf-of flows, useful demo material for customers asking about auth propagation.
-- **Docs/releases caught up with current app versions:** [website release v1.0.2](https://github.com/kagent-dev/website/releases/tag/v1.0.2) and [v1.1.0-beta2](https://github.com/kagent-dev/website/releases/tag/v1.1.0-beta2) mean public docs now align with the current stable and beta kagent lines.
+- **Cross-namespace WorkerPools landed in kagent:** [PR #3631](https://github.com/kagent-dev/kagent/pull/3631) lets `Harness` and `SandboxTemplate` reference a `WorkerPool` in another namespace. For omni-viper this matters because privileged workers can stay in a platform namespace while tenant agents and secrets remain isolated.
+- **Then the watch model was simplified:** [PR #4056](https://github.com/kagent-dev/kagent/pull/4056) removes the extra `substrate.workerPoolNamespaces` knob and makes WorkerPools follow normal `watchNamespaces`. Good for config simplicity, but namespaced installs now need the WorkerPool namespace included in watched/RBAC namespaces or refs resolve as `WorkerPoolNotFound`.
+- **Telemetry got endpoint attribution:** [PR #4041](https://github.com/kagent-dev/kagent/pull/4041) records model endpoint address/port on GenAI chat spans and metrics. Useful for enterprise demos where customers want proof of which endpoint, region, or private base URL handled traffic.
+- **Docs now explicitly cover the EgressPolicy auth-array break:** [website PR #849](https://github.com/kagent-dev/website/pull/849) documents `[]authentications`, reinforcing the earlier API change that remains a compatibility checkpoint for alpha12-era manifests.
+- **Docs added OTLP self-log export guidance:** [website PR #854](https://github.com/kagent-dev/website/pull/854) documents `bridgeLogs` for exporting kagent's own logs over OTLP, relevant if demo clusters need richer troubleshooting signals.
+- **Docs also added token advice around the 1.0.2 header fix:** [website PR #855](https://github.com/kagent-dev/website/pull/855) calls out breaking-change/token guidance, which is useful when positioning auth flows with Enterprise.
+- **Substrate RC remains the forward test target:** [v1.1.0-rc.4](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4) is still the freshest prerelease line to validate against upcoming 1.1 behavior.
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged | Link |
 |---|---:|---|---|---|---|
-| substrate | #234 | ci: run upgrade-e2e on agentgateway | EItanya | 2026-12-15 | [PR](https://github.com/kagent-dev/substrate/pull/234) |
-| substrate | #235 | [release-1.1] Cherry-pick #234: ci: run upgrade-e2e on agentgateway | EItanya | 2026-12-15 | [PR](https://github.com/kagent-dev/substrate/pull/235) |
-| kagent | #3934 | perf(taskstore): save streamed artifact chunks as events only | EItanya | 2026-12-15 | [PR](https://github.com/kagent-dev/kagent/pull/3934) |
-| kagent | #4020 | fix(a2a): Reject task-opening A2A sends that reuse a messageId with different content | jcopi | 2026-12-15 | [PR](https://github.com/kagent-dev/kagent/pull/4020) |
-| substrate | #226 | Support ES384 JWT signing keys. | Stevenjin8 | 2026-12-15 | [PR](https://github.com/kagent-dev/substrate/pull/226) |
-| substrate | #227 | Use P-384 Whever Possible | Stevenjin8 | 2026-12-15 | [PR](https://github.com/kagent-dev/substrate/pull/227) |
-| substrate | #229 | Use P384 MITM leaf certs. | Stevenjin8 | 2026-12-15 | [PR](https://github.com/kagent-dev/substrate/pull/229) |
-| substrate | #231 | [release-1.1] Cherry-pick #226: Support ES384 JWT signing keys | Stevenjin8 | 2026-12-15 | [PR](https://github.com/kagent-dev/substrate/pull/231) |
-| substrate | #232 | [release-1.1] Cherry-pick #227: Use P-384 whenever possible | Stevenjin8 | 2026-12-15 | [PR](https://github.com/kagent-dev/substrate/pull/232) |
-| substrate | #233 | [release-1.1] Cherry-pick #229: Use P384 MITM leaf certs | Stevenjin8 | 2026-12-15 | [PR](https://github.com/kagent-dev/substrate/pull/233) |
-| website | #844 | blog: add "Agent Substrate Adds Token Exchange: How to Do On Behalf Of" | christian-posta | 2026-12-15 | [PR](https://github.com/kagent-dev/website/pull/844) |
-| website | #840 | docs: add Codex, Grok Build, and Pi to the plugin for AI assistants | sebbycorp | 2026-12-16 | [PR](https://github.com/kagent-dev/website/pull/840) |
-| website | +8 more | Mostly docs automation and dependency bumps | — | — | [search](https://github.com/search?q=org%3Akagent-dev+is%3Apr+is%3Amerged+merged%3E%3D2026-12-15&type=pullrequests) |
+| kagent | #4056 | refactor(substrate): watch WorkerPools in watchNamespaces only | EItanya | 2026-12-16 | [PR](https://github.com/kagent-dev/kagent/pull/4056) |
+| kagent | #3631 | feat(substrate): reference WorkerPools in another namespace | hsteude | 2026-12-16 | [PR](https://github.com/kagent-dev/kagent/pull/3631) |
+| website | #855 | docs: Add the breaking change and token advice to the 1.0.2 header fix note | kristin-kronstain-brown | 2026-12-16 | [PR](https://github.com/kagent-dev/website/pull/855) |
+| website | #854 | docs: Document bridgeLogs for exporting kagent's own logs over OTLP | kristin-kronstain-brown | 2026-12-16 | [PR](https://github.com/kagent-dev/website/pull/854) |
+| website | #849 | [Automated] Draft docs (kagent): feat(api): Extend EgressPolicy to include an array of []authentications | github-actions[bot] | 2026-12-16 | [PR](https://github.com/kagent-dev/website/pull/849) |
+| website | #845 | 1.1.0-betas doc gaps | Rachael-Graham | 2026-12-16 | [PR](https://github.com/kagent-dev/website/pull/845) |
+| website | #851 | [Automated] Draft docs (kagent): Place chart workloads on nodes, and update the landing hero | github-actions[bot] | 2026-12-16 | [PR](https://github.com/kagent-dev/website/pull/851) |
+| website | #856 | Fix squashed intro paragraphs on two docs pages | artberger | 2026-12-16 | [PR](https://github.com/kagent-dev/website/pull/856) |
+| website | +1 more | Additional merged docs PRs in window | — | — | [search](https://github.com/search?q=org%3Akagent-dev+is%3Apr+is%3Amerged+merged%3E%3D2026-12-16&type=pullrequests) |
 
 ## Watch list
 
-- **Retest EgressPolicy CRDs and clients** against [kagent PR #3762](https://github.com/kagent-dev/kagent/pull/3762): `authentications[]` is new and single `authentication` is deprecated; this still looks like the most direct API-surface risk for Enterprise alpha12.
-- **Retest in-cluster HTTPS egress** with the servicedns CA behavior from [substrate PR #228](https://github.com/kagent-dev/substrate/pull/228) together with the new P-384/ES384 crypto work in [PR #226](https://github.com/kagent-dev/substrate/pull/226), [PR #227](https://github.com/kagent-dev/substrate/pull/227), and [PR #229](https://github.com/kagent-dev/substrate/pull/229).
-- **Validate upgrade paths on omni-viper with agentgateway specifically,** because [PR #234](https://github.com/kagent-dev/substrate/pull/234) changed CI to stop exercising Envoy in `upgrade-e2e` for this lane.
-- **Be cautious enabling `config.sessions.incrementalArtifactSaves`** from [kagent PR #3934](https://github.com/kagent-dev/kagent/pull/3934): it is off by default and the PR notes explicit rollout-before-enable and disable-before-rollback sequencing.
-- **Check A2A client retry behavior** against [kagent PR #4020](https://github.com/kagent-dev/kagent/pull/4020) if any demo harness reuses `messageId` while mutating payload content.
+- **Retest cross-namespace worker placement** with [kagent PR #3631](https://github.com/kagent-dev/kagent/pull/3631) and [PR #4056](https://github.com/kagent-dev/kagent/pull/4056): omni-viper namespaced installs now depend on `watchNamespaces`/RBAC rather than a separate WorkerPool-only namespace list.
+- **Retest EgressPolicy manifests** against the auth-array docs in [website PR #849](https://github.com/kagent-dev/website/pull/849); this still looks like the sharpest API-surface change for alpha12 compatibility.
+- **Retest OTLP log export setups** using the `bridgeLogs` guidance in [website PR #854](https://github.com/kagent-dev/website/pull/854), especially if demos rely on centralized troubleshooting.
+- **Validate token/auth walkthroughs** against the guidance update in [website PR #855](https://github.com/kagent-dev/website/pull/855) and the token-exchange blog already added in [website PR #844](https://github.com/kagent-dev/website/pull/844).
+- **Check telemetry dashboards/parsers** for new endpoint fields from [kagent PR #4041](https://github.com/kagent-dev/kagent/pull/4041) before demoing provider routing or private model endpoints.
