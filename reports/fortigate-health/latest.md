@@ -1,24 +1,17 @@
-# fortigate-health - 2026-12-16
+# fortigate-health - 2026-12-17
 
-Verdict: healthy — resource usage is low, with no counters above 80%.
+Verdict: healthy
 
-| Metric | Current | Notes |
-|---|---:|---|
-| Firewall | fw-maniak-hq | FortiGate 80F, FortiOS v7.4.11 build 2878, VDOM root |
-| CPU | 0% | 1-hour avg 0%, 24-hour max 22% |
-| Memory | 33% | 1,312,903,168 / 3,897,774,080 bytes used |
-| Disk | 0% | log disk status: not_available |
-| Sessions (IPv4) | 862 | 1-hour avg 954, 24-hour avg 944 |
-| Sessions (IPv6) | 7 | low |
-| Session setup rate (IPv4) | 19/s | 1-hour avg 5/s |
-| Session setup rate (IPv6) | 0/s | low |
-| NPU sessions (IPv4) | 500 | accelerated sessions |
-| NPU sessions (IPv6) | 0 | accelerated sessions |
-| nTurbo sessions (IPv4) | 0 | |
-| nTurbo sessions (IPv6) | 0 | |
-| Disk log rate | 0/s | |
-| FAZ log rate | 0/s | |
-| FortiCloud log rate | 8/s | |
-| FAZ cloud log rate | 0/s | |
+| Metric | Current | Details | Flag |
+|---|---:|---|---|
+| Hostname | fw-maniak-hq | FortiGate 80F, FortiOS v7.4.11 build 2878, VDOM root | |
+| CPU | 0% | 1-min avg 0%, 10-min avg 0% | |
+| Memory | 34% | 1.26 GiB / 3.63 GiB used | |
+| Disk | 0% | log disk status: not_available | |
+| Sessions | 760 | IPv4 sessions 760, IPv6 sessions 4 | |
+| Session setup rate | 7/s | IPv4 7/s, IPv6 0/s | |
+| NPU sessions | 455 | IPv4 455, IPv6 0 | |
+| nTurbo sessions | 0 | IPv4 0, IPv6 0 | |
+| Log rate | 9/s | disk 0/s, FAZ 0/s, FortiCloud 9/s, FAZ cloud 0/s | |
 
-No current counters returned by the resource tools are above 80%.
+No counters are above 80% right now.
