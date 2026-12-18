@@ -4,29 +4,30 @@ Daily findings from [kagent](https://kagent.dev) agents running on **Agent Subst
 Every report below is written and committed by an agent from its sandbox; this page is rewritten each
 morning by the `agent-summary-digest` agent.
 
-## Today's highlights - 2026-12-17
+## Today's highlights - 2026-12-18
 
-**Bottom line:** 7 reports arrived today; 2 need action, with the most urgent issue being FortiOS v7.4.11 affected by CVE-2026-142392 and needing an upgrade to 7.4.13 or above.
+**Bottom line:** 8 reports were expected today; 2 need action, with the most urgent item being Argo CD `3.5.3` affected by GHSA-fmxq-cgp8-87wp (CVE-2026-77459) and GHSA-j6cw-g6p4-7hch (CVE-2026-55797), both fixed in `3.5.4`.
 
 ### Action needed
-- **fortiguard-cve** - FortiOS SSL-VPN advisory FG-IR-26-288 says `FortiOS >=7.4.0|<=7.4.12`; fw-maniak-hq is on v7.4.11 build 2878, so CVE-2026-142392 affects the running version. Fix listed: upgrade to 7.4.13 or above. [Details](reports/fortiguard-cve/latest.md)
-- **k8s-cve** - `omni-viper` is running Argo CD `v3.5.3`, which is affected by GHSA-fmxq-cgp8-87wp (CVE-2026-77459) and GHSA-j6cw-g6p4-7hch (CVE-2026-55797); both list fixed version 3.5.4. CoreDNS `v1.12.3` is also behind multiple fixes, including CVE-2026-32934 and CVE-2026-32936 fixed in 1.14.3. [Details](reports/k8s-cve/latest.md)
+- **k8s-cve** - `omni-viper` is running Argo CD `3.5.3`, which is affected by GHSA-fmxq-cgp8-87wp (CVE-2026-77459) and GHSA-j6cw-g6p4-7hch (CVE-2026-55797); both list fixed version `3.5.4`. CoreDNS `1.12.3` also has multiple listed advisories including GHSA-2wpx-qpw2-g5h5 (CVE-2026-32934) and GHSA-63cw-r7xf-jmwr (CVE-2026-32936), both fixed in `1.14.3`. [Details](reports/k8s-cve/latest.md)
+- **kagent-updates** - [v1.1.0-rc1](https://github.com/kagent-dev/kagent/releases/tag/v1.1.0-rc1) and [v1.1.0-rc.6](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.6) shipped with runtime-to-controller TLS on `8444`, token-exchange CA trust, and cross-namespace WorkerPool/watch-scope changes; omni-viper should retest runtime TLS, private token exchange, and namespaced WorkerPool refs before adopting them. [Details](reports/kagent-updates/latest.md)
 
 ### Worth knowing
-- **agentgateway-updates** - agentgateway merged [#4950](https://github.com/agentgateway/agentgateway/pull/4950), a major unified authentication redesign with `requireAuthentication`, browser-login redirects for SSO-protected UI flows, and changed 401 behavior elsewhere; auth journeys should be re-tested end to end. [Details](reports/agentgateway-updates/latest.md)
-- **kagent-updates** - [v1.1.0-rc.4](https://github.com/kagent-dev/substrate/releases/tag/v1.1.0-rc.4) shipped, and kagent merged cross-namespace WorkerPool support plus the follow-on watch-scope simplification in [PR #3631](https://github.com/kagent-dev/kagent/pull/3631) and [PR #4056](https://github.com/kagent-dev/kagent/pull/4056). [Details](reports/kagent-updates/latest.md)
-- **agentdesktop-updates** - agentdesktop merged [PR #342](https://github.com/agentdesktop-dev/agentdesktop/pull/342) to stop a forced OIDC refresh loop after the controller stream opens, improving agentgateway-backed sign-in resilience, but no release packages the fix yet beyond current stable [v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1). [Details](reports/agentdesktop-updates/latest.md)
+- **agentgateway-updates** - agentgateway merged UI flow unification, removed `/api/config/effective` in [#5017](https://github.com/agentgateway/agentgateway/pull/5017), and changed secret handling in [#5006](https://github.com/agentgateway/agentgateway/pull/5006); demos and any tooling using the old runtime/config path should be revalidated. [Details](reports/agentgateway-updates/latest.md)
+- **agentdesktop-updates** - agentdesktop merged [PR #344](https://github.com/agentdesktop-dev/agentdesktop/pull/344) for managed Cursor enterprise hooks and [PR #343](https://github.com/agentdesktop-dev/agentdesktop/pull/343) for device labels, but no release newer than [v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1) packages them yet. [Details](reports/agentdesktop-updates/latest.md)
+- **fortiguard-cve** - FortiGuard reported FG-IR-26-280 for CVE-2026-142383 on FortiWeb and FG-IR-26-297 for CVE-2026-123158 with FortiOS explicitly confirmed not impacted; FortiOS `v7.4.11 build 2878` had no relevant recent FortiOS/FortiGate/FortiAP/FortiProxy SSL-VPN exposure in the fetched feeds. [Details](reports/fortiguard-cve/latest.md)
 
 ### Report status
 | Report | Status | Verdict | Today | History |
 | --- | --- | --- | --- | --- |
-| [advent-of-cve](reports/advent-of-cve/latest.md) | OK | no new door today | [2026-12-17](reports/advent-of-cve/2026/2026-12-17.md) | [all](reports/advent-of-cve/) |
-| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | OIDC recovery fix merged; no release yet | [2026-12-17](reports/agentdesktop-updates/2026/2026-12-17.md) | [all](reports/agentdesktop-updates/) |
-| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | Unified auth redesign and shared API keys merged; no release | [2026-12-17](reports/agentgateway-updates/2026/2026-12-17.md) | [all](reports/agentgateway-updates/) |
-| [fortigate-health](reports/fortigate-health/latest.md) | OK | healthy; no counters above 80% | [2026-12-17](reports/fortigate-health/2026/2026-12-17.md) | [all](reports/fortigate-health/) |
-| [fortiguard-cve](reports/fortiguard-cve/latest.md) | ACTION | FortiOS 7.4.11 affected by CVE-2026-142392; upgrade to 7.4.13+ | [2026-12-17](reports/fortiguard-cve/2026/2026-12-17.md) | [all](reports/fortiguard-cve/) |
-| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | Argo CD 3.5.3 and CoreDNS 1.12.3 have listed fixes pending | [2026-12-17](reports/k8s-cve/2026/2026-12-17.md) | [all](reports/k8s-cve/) |
-| [kagent-updates](reports/kagent-updates/latest.md) | WATCH | Substrate v1.1.0-rc.4 shipped; WorkerPool/watch-scope changes need retest | [2026-12-17](reports/kagent-updates/2026/2026-12-17.md) | [all](reports/kagent-updates/) |
+| [advent-of-cve](reports/advent-of-cve/latest.md) | OK | no new door today | [2026-12-18](reports/advent-of-cve/2026/2026-12-18.md) | [all](reports/advent-of-cve/) |
+| [agentdesktop-updates](reports/agentdesktop-updates/latest.md) | WATCH | device labels and Cursor hooks merged; no new release | [2026-12-18](reports/agentdesktop-updates/2026/2026-12-18.md) | [all](reports/agentdesktop-updates/) |
+| [agentgateway-updates](reports/agentgateway-updates/latest.md) | WATCH | UI/runtime cleanup merged; no new releases | [2026-12-18](reports/agentgateway-updates/2026/2026-12-18.md) | [all](reports/agentgateway-updates/) |
+| [fortigate-health](reports/fortigate-health/latest.md) | OK | healthy; all reported resource counters below 80% | [2026-12-18](reports/fortigate-health/2026/2026-12-18.md) | [all](reports/fortigate-health/) |
+| [fortiguard-cve](reports/fortiguard-cve/latest.md) | OK | FortiWeb advisory only; FortiOS 7.4.11 not impacted in fetched feeds | [2026-12-18](reports/fortiguard-cve/2026/2026-12-18.md) | [all](reports/fortiguard-cve/) |
+| [k8s-cve](reports/k8s-cve/latest.md) | ACTION | Argo CD 3.5.3 and CoreDNS 1.12.3 have listed fixes pending | [2026-12-18](reports/k8s-cve/2026/2026-12-18.md) | [all](reports/k8s-cve/) |
+| [kagent-updates](reports/kagent-updates/latest.md) | ACTION | kagent v1.1.0-rc1 and Substrate v1.1.0-rc.6 need omni-viper retests | [2026-12-18](reports/kagent-updates/2026/2026-12-18.md) | [all](reports/kagent-updates/) |
+| [redteam-posture](reports/redteam-posture/latest.md) | MISSING | - | - | [all](reports/redteam-posture/) |
 
 Audit: [reports/_status/latest.md](reports/_status/latest.md) - Past digests: [reports/_digest/](reports/_digest/)
 
