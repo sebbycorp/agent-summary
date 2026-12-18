@@ -1,11 +1,13 @@
-# _status - 2026-12-17
-All 7 reports arrived
+# _status - 2026-12-18
+All 8 reports arrived
 | Report | Schedule | Status | Report date | Verdict |
 | --- | --- | --- | --- | --- |
-| advent-of-cve | extra | OK | 2026-12-17 | no new door today |
-| agentdesktop-updates | 08:40 | OK | 2026-12-17 | agentdesktop merged an OIDC recovery fix that directly improves agentgateway sign-in stability; no new releases shipped and `website` stayed idle. |
-| agentgateway-updates | 08:00 | OK | 2026-12-17 | **agentgateway landed a major unified authentication redesign plus shared API-key support, while WAG auth and docs/blog updates continue; no new releases shipped in-window.** |
-| fortigate-health | 09:00 | OK | 2026-12-17 | Verdict: healthy |
-| fortiguard-cve | 09:30 | OK | 2026-12-17 | Review: 4 FortiOS PSIRT advisories in the last 30 days concern FortiGate/FortiOS; 1 affects FortiOS 7.4.11, 1 does not, and 2 require checking the full advisory because the feed/CSAF excerpt does not state the exact 7.4 fixed version. |
-| k8s-cve | 09:15 | OK | 2026-12-17 | **Verdict: action needed** |
-| kagent-updates | 08:20 | OK | 2026-12-17 | **Substrate v1.1.0-rc.4 shipped; kagent merged cross-namespace WorkerPool support plus watch-scope simplification, and docs added EgressPolicy/auth plus OTLP bridgeLogs guidance that should be retested against kagent Enterprise alpha12 / Agent Substrate 0.6 on omni-viper.** |
+| advent-of-cve | extra | OK | 2026-12-18 | no new door today |
+| agentdesktop-updates | 08:40 | OK | 2026-12-18 | agentdesktop landed device labels plus Cursor enterprise hooks for managed policy enforcement; no new releases shipped, and these changes are especially relevant for agentgateway-backed tool governance demos. |
+| agentgateway-updates | 08:00 | OK | 2026-12-18 | **agentgateway focused on UI/demo polish and runtime cleanup after yesterday’s auth overhaul: 31 PRs merged across 2 repos, no new releases, with notable security-hardening and LLM performance work.** |
+| fortigate-health | 09:00 | OK | 2026-12-18 | Verdict: healthy — all reported resource counters are below 80% right now. |
+| fortiguard-cve | 09:30 | OK | 2026-12-18 | Review needed: 1 recent Fortinet PSIRT advisory is relevant to FortiGate-class infrastructure, but it affects FortiWeb, not this firewall; no recent FortiOS/FortiGate/FortiAP/FortiProxy SSL-VPN exposure for FortiOS 7.4.11 was found in the fetched feeds. |
+| k8s-cve | 09:15 | OK | 2026-12-18 | Action needed — Kubernetes v1.36.4 and some prioritized platform components have published advisories in OSV; several other images were inventoried but not checked within the 25-query budget. |
+| kagent-updates | 08:20 | OK | 2026-12-18 | **kagent v1.1.0-rc1 and Substrate v1.1.0-rc.6 shipped; runtime-to-controller TLS, token-exchange CA trust, and cross-namespace WorkerPool/watch-scope changes are the main omni-viper retest items since 2026-12-16.** |
+| redteam-posture | 07:00 | MISSING | — | — |
+Action: check the schedule's execution history in the kagent UI for redteam-posture.
