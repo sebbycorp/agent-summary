@@ -1,21 +1,18 @@
-# fortiguard-cve - 2026-12-17
-Review: 4 FortiOS PSIRT advisories in the last 30 days concern FortiGate/FortiOS; 1 affects FortiOS 7.4.11, 1 does not, and 2 require checking the full advisory because the feed/CSAF excerpt does not state the exact 7.4 fixed version.
+# fortiguard-cve - 2026-12-18
+Review needed: 1 recent Fortinet PSIRT advisory is relevant to FortiGate-class infrastructure, but it affects FortiWeb, not this firewall; no recent FortiOS/FortiGate/FortiAP/FortiProxy SSL-VPN exposure for FortiOS 7.4.11 was found in the fetched feeds.
 
-- Firewall: fw-maniak-hq
-- Model: FortiGate 80F
-- FortiOS: v7.4.11 build 2878
-- Window reviewed: last 30 days
-- Feeds: PSIRT RSS and Outbreak Alerts RSS fetched successfully
+Device: **fw-maniak-hq**  
+Model: **FortiGate 80F**  
+FortiOS: **v7.4.11 build 2878**
 
-| Date | Advisory ID / Alert | CVE ID(s) | Product | Affects 7.4.11? | Link |
+| date | advisory id / alert | CVE ids | product | affects 7.4.11? | link |
 |---|---|---|---|---|---|
-| 2026-12-09 | FG-IR-26-291 | CVE-2026-149133 | FortiOS | no | https://fortiguard.fortinet.com/psirt/FG-IR-26-291 |
-| 2026-12-09 | FG-IR-26-289 | CVE-2026-144390 | FortiOS | check advisory | https://fortiguard.fortinet.com/psirt/FG-IR-26-289 |
-| 2026-12-09 | FG-IR-26-288 | CVE-2026-142392 | FortiOS SSL-VPN | yes | https://fortiguard.fortinet.com/psirt/FG-IR-26-288 |
-| 2026-12-09 | FG-IR-26-287 | CVE-2026-142391 | FortiOS Web-Mode SSL-VPN | check advisory | https://fortiguard.fortinet.com/psirt/FG-IR-26-287 |
+| 2026-12-09 | FG-IR-26-280 | CVE-2026-142383 | FortiWeb GUI | no | https://fortiguard.fortinet.com/psirt/FG-IR-26-280 |
+| 2026-12-09 | FG-IR-26-297 | CVE-2026-123158 | OpenSSH / Fortinet products confirmed NOT impacted incl. FortiOS, FortiAP, FortiProxy | no | https://fortiguard.fortinet.com/psirt/FG-IR-26-297 |
 
 Notes:
-- FG-IR-26-291 CSAF says FortiOS 7.4 is "Not Applicable".
-- FG-IR-26-288 CSAF explicitly lists affected range `FortiOS >=7.4.0|<=7.4.12`; 7.4.11 is affected. Fix listed: upgrade to 7.4.13 or above.
-- FG-IR-26-289 and FG-IR-26-287 are FortiOS advisories within the last 30 days, but the RSS/quick CSAF inspection did not expose an exact 7.4 affected range in the fetched text, so they are marked `check advisory` per instruction.
-- No Outbreak Alert items in the last 30 days were about Fortinet products / FortiOS / FortiGate / FortiAP.
+- Feeds fetched successfully this run: PSIRT `https://filestore.fortinet.com/fortiguard/rss/ir.xml` and Outbreak Alerts `https://filestore.fortinet.com/fortiguard/rss/outbreakalert.xml`.
+- Last-30-days filter applied.
+- No Outbreak Alert items in the last 30 days were about Fortinet products.
+- FG-IR-26-280 affects FortiWeb 7.4.10 through 7.4.13, not FortiOS/FortiGate 7.4.11.
+- FG-IR-26-297 explicitly lists FortiOS, FortiAP, and FortiProxy as confirmed **not impacted**.
