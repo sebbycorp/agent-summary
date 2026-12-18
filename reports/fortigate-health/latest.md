@@ -1,17 +1,28 @@
-# fortigate-health - 2026-12-17
+# fortigate-health - 2026-12-18
 
-Verdict: healthy
+Verdict: healthy — all reported resource counters are below 80% right now.
 
-| Metric | Current | Details | Flag |
-|---|---:|---|---|
-| Hostname | fw-maniak-hq | FortiGate 80F, FortiOS v7.4.11 build 2878, VDOM root | |
-| CPU | 0% | 1-min avg 0%, 10-min avg 0% | |
-| Memory | 34% | 1.26 GiB / 3.63 GiB used | |
-| Disk | 0% | log disk status: not_available | |
-| Sessions | 760 | IPv4 sessions 760, IPv6 sessions 4 | |
-| Session setup rate | 7/s | IPv4 7/s, IPv6 0/s | |
-| NPU sessions | 455 | IPv4 455, IPv6 0 | |
-| nTurbo sessions | 0 | IPv4 0, IPv6 0 | |
-| Log rate | 9/s | disk 0/s, FAZ 0/s, FortiCloud 9/s, FAZ cloud 0/s | |
+| Item | Value | Status |
+|---|---:|---|
+| Hostname | fw-maniak-hq | ok |
+| Model | FortiGate 80F | ok |
+| FortiOS | v7.4.11 build 2878 | ok |
+| VDOM | root | ok |
+| CPU | 0% | ok |
+| Memory | 33% (1313558528 / 3897774080 bytes) | ok |
+| Disk | 0% | ok |
+| Sessions (IPv4) | 781 | ok |
+| Sessions (IPv6) | 16 | ok |
+| Session setup rate (IPv4) | 9/s | ok |
+| Session setup rate (IPv6) | 0/s | ok |
+| NPU sessions (IPv4) | 522 | ok |
+| NPU sessions (IPv6) | 0 | ok |
+| nTurbo sessions (IPv4) | 0 | ok |
+| nTurbo sessions (IPv6) | 0 | ok |
+| Disk log rate | 0/s | ok |
+| FortiAnalyzer log rate | 0/s | ok |
+| FortiCloud log rate | 12/s | ok |
+| FAZ cloud log rate | 0/s | ok |
+| Log disk status | not_available | ok |
 
-No counters are above 80% right now.
+No counters exceeded 80% at the time of the check.
