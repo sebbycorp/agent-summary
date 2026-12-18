@@ -1,6 +1,6 @@
-# agentgateway-updates - 2026-12-17
+# agentgateway-updates - 2026-12-18
 
-**agentgateway landed a major unified authentication redesign plus shared API-key support, while WAG auth and docs/blog updates continue; no new releases shipped in-window.**
+**agentgateway focused on UI/demo polish and runtime cleanup after yesterday’s auth overhaul: 31 PRs merged across 2 repos, no new releases, with notable security-hardening and LLM performance work.**
 
 ## Releases
 
@@ -8,38 +8,36 @@ None in window. Current latest stable: [agentgateway v1.8.1](https://github.com/
 
 ## Highlights
 
-- `agentgateway` merged [Add new unified authentication configuration](https://github.com/agentgateway/agentgateway/pull/4950), a large auth model change that authenticates once at the gateway and lets UI/LLM/routes declare `requireAuthentication`; this matters for demos because SSO, JWT, and API-key stories are now more consistent across surfaces.
-- The same [#4950](https://github.com/agentgateway/agentgateway/pull/4950) introduces browser-login redirects for SSO-protected UI flows and 401 behavior elsewhere, plus MCP OAuth discovery hints, so login/demo flows should be re-tested end to end.
-- Shared credentials also advanced with [Add support for shared API Keys across modalities](https://github.com/agentgateway/agentgateway/pull/4980), adding top-level `apiKeys` that can be reused across LLM/UI/MCP-style child policies instead of being scoped piecemeal.
-- Workload identity remains the other big theme: [auth: add workloadAuthorizationGrant backend auth for WAG](https://github.com/agentgateway/agentgateway/pull/4934) implements the Workload Authorization Grant draft with a two-leg token exchange, enabling a new upstream auth pattern to validate in platform demos.
-- `website` published [Blog: agentgateway supports the Workload Authorization Grant (WAG)](https://github.com/agentgateway/website/pull/1813), which is useful collateral for explaining the new WAG flow during field demos.
-- Documentation also added [PingFederate HTTP UI auth docs](https://github.com/agentgateway/website/pull/1814), relevant if you demo enterprise SSO and identity-provider integration.
-- UI work continued with [new costs page](https://github.com/agentgateway/agentgateway/pull/5013), which may improve standalone cost/budget storytelling for customer walkthroughs.
+- `agentgateway` merged [ui: unify the multi-step form flows](https://github.com/agentgateway/agentgateway/pull/5040), consolidating policy/setup workflows so demos should feel more consistent across auth, backend TLS, MCP auth, guardrails, OIDC, and rate-limit screens.
+- The runtime/admin path is changing under the UI: [Remove effective config endpoint](https://github.com/agentgateway/agentgateway/pull/5017) drops `/api/config/effective` in favor of runtime summaries, so any tooling or demo scripts that depended on the old endpoint should be retested.
+- Security/compliance posture improved with [Mount the managed session and OIDC cookie keys as files by default](https://github.com/agentgateway/agentgateway/pull/5006), avoiding Secret `env` injection patterns that many admission policies reject.
+- LLM dataplane efficiency improved in [llm: reduce translation work and stream memory use](https://github.com/agentgateway/agentgateway/pull/5025), which matters for larger streamed demos and high-concurrency eval runs.
+- Model and chat setup UX kept moving with [Save and test chat models with the UI session](https://github.com/agentgateway/agentgateway/pull/5032) and [ui: expose model setup hints and use them in the UI](https://github.com/agentgateway/agentgateway/pull/5026), making first-run demos easier.
+- Auth-related UI cleanup continued immediately after the unified-auth change: [Remove the "Only allow this for MCP" checkbox](https://github.com/agentgateway/agentgateway/pull/5036) and [ui: hide basic auth validation mode on the Authentication page](https://github.com/agentgateway/agentgateway/pull/5034) indicate the product surface is being simplified around the new auth model.
+- `website` updated reference docs through [#1818](https://github.com/agentgateway/website/pull/1818), plus several automated draft-doc merges, so docs may now reflect the fast-moving auth/runtime changes from the main repo.
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged date |
 | --- | --- | --- | --- | --- |
-| agentgateway | [#4950](https://github.com/agentgateway/agentgateway/pull/4950) | Add new unified authentication configuration | howardjohn | 2026-12-17 |
-| agentgateway | [#5013](https://github.com/agentgateway/agentgateway/pull/5013) | ui: new costs page | howardjohn | 2026-12-17 |
-| agentgateway | [#4984](https://github.com/agentgateway/agentgateway/pull/4984) | avoid applying budgets on non-LLM traffic | stevenctl | 2026-12-17 |
-| agentgateway | [#4981](https://github.com/agentgateway/agentgateway/pull/4981) | llm: reorganise buffered LLM IR conversions by wire format and direction | markuskobler | 2026-12-16 |
-| agentgateway | [#4980](https://github.com/agentgateway/agentgateway/pull/4980) | Add support for shared API Keys across modalities | howardjohn | 2026-12-16 |
-| agentgateway | [#4997](https://github.com/agentgateway/agentgateway/pull/4997) | basicAuth: ignore comment lines in htpasswd | ymesika | 2026-12-16 |
-| agentgateway | [#4998](https://github.com/agentgateway/agentgateway/pull/4998) | auth: accept numeric string expires_in in OAuth token response | ymesika | 2026-12-16 |
-| agentgateway | [#4989](https://github.com/agentgateway/agentgateway/pull/4989) | Prefer oldest HTTPRoute and GRPCRoute on match ties | ymesika | 2026-12-16 |
-| agentgateway | [#4982](https://github.com/agentgateway/agentgateway/pull/4982) | Preserve ephemeral listener ports across local config reloads | markuskobler | 2026-12-16 |
-| agentgateway | [#4985](https://github.com/agentgateway/agentgateway/pull/4985) | controller: honor bedrock.endpointPreference on AgentgatewayModel | stevenctl | 2026-12-16 |
-| agentgateway | [#4994](https://github.com/agentgateway/agentgateway/pull/4994) | fix(llm): share prompt guard regexes across requests | jt-lauradelmas | 2026-12-16 |
-| agentgateway | [#4934](https://github.com/agentgateway/agentgateway/pull/4934) | auth: add workloadAuthorizationGrant backend auth for WAG | christian-posta | 2026-12-16 |
-| website | [#1814](https://github.com/agentgateway/website/pull/1814) | Docs/pingfederate http UI auth | jamesilse | 2026-12-16 |
-| website | [#1813](https://github.com/agentgateway/website/pull/1813) | Blog: agentgateway supports the Workload Authorization Grant (WAG) | christian-posta | 2026-12-16 |
-| community | [#8](https://github.com/agentgateway/community/pull/8) | add iandvt to reviewers | iandvt | 2026-12-16 |
-| agentgateway | +14 more | https://github.com/search?q=org%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-16&type=pullrequests |  |  |
+| agentgateway | [#5040](https://github.com/agentgateway/agentgateway/pull/5040) | ui: unify the multi-step form flows | howardjohn | 2026-12-18 |
+| agentgateway | [#5038](https://github.com/agentgateway/agentgateway/pull/5038) | Box more things to reduce per-connection heap overhead | howardjohn | 2026-12-18 |
+| agentgateway | [#5032](https://github.com/agentgateway/agentgateway/pull/5032) | Save and test chat models with the UI session | howardjohn | 2026-12-17 |
+| agentgateway | [#5026](https://github.com/agentgateway/agentgateway/pull/5026) | ui: expose model setup hints and use them in the UI | howardjohn | 2026-12-17 |
+| agentgateway | [#5025](https://github.com/agentgateway/agentgateway/pull/5025) | llm: reduce translation work and stream memory use | markuskobler | 2026-12-17 |
+| agentgateway | [#5017](https://github.com/agentgateway/agentgateway/pull/5017) | Remove effective config endpoint | howardjohn | 2026-12-17 |
+| agentgateway | [#5006](https://github.com/agentgateway/agentgateway/pull/5006) | Mount the managed session and OIDC cookie keys as files by default | AlecGoncharow | 2026-12-17 |
+| agentgateway | [#5036](https://github.com/agentgateway/agentgateway/pull/5036) | Remove the "Only allow this for MCP" checkbox | howardjohn | 2026-12-17 |
+| agentgateway | [#5034](https://github.com/agentgateway/agentgateway/pull/5034) | ui: hide basic auth validation mode on the Authentication page | stevenctl | 2026-12-18 |
+| agentgateway | [#5031](https://github.com/agentgateway/agentgateway/pull/5031) | Include llm.pathPrefix in same-origin URLs | howardjohn | 2026-12-17 |
+| website | [#1818](https://github.com/agentgateway/website/pull/1818) | [Automated] Update reference docs (main) from agentgateway main | github-actions[bot] | 2026-12-17 |
+| website | [#1613](https://github.com/agentgateway/website/pull/1613) | Keep only the blog RSS feeds; turn off git page dates | kristin-kronstain-brown | 2026-12-17 |
+| website | +9 more | https://github.com/search?q=org%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-176type=pullrequests |  |  |
+| agentgateway | +10 more | https://github.com/search?q=org%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-176type=pullrequests |  |  |
 
 ## Watch list
 
-- Re-test UI, LLM, and MCP auth journeys after [#4950](https://github.com/agentgateway/agentgateway/pull/4950); the new `requireAuthentication` model changes how access is declared and how unauthenticated users are handled.
-- Validate multi-gateway and admin-API workflows around top-level shared keys after [#4980](https://github.com/agentgateway/agentgateway/pull/4980), especially if demos previously assumed service-specific API-key configuration.
-- Keep exercising the WAG path from [#4934](https://github.com/agentgateway/agentgateway/pull/4934) with real workload credentials and upstream authorization servers before presenting it as a polished identity pattern.
-- No newer RC appeared beyond [v1.7.0-rc.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.7.0-rc.1); release testing still centers on the current stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1).
+- Re-test any UI automation or demos that used `/api/config/effective` after [#5017](https://github.com/agentgateway/agentgateway/pull/5017); the runtime/config read path changed.
+- Re-validate auth walkthroughs after the rapid follow-on UI cleanup in [#5040](https://github.com/agentgateway/agentgateway/pull/5040), [#5036](https://github.com/agentgateway/agentgateway/pull/5036), and [#5034](https://github.com/agentgateway/agentgateway/pull/5034).
+- On hardened clusters, verify Helm/Kubernetes behavior with managed key files after [#5006](https://github.com/agentgateway/agentgateway/pull/5006), especially around session and OIDC bootstrapping.
+- No newer RC appeared beyond [v1.7.0-rc.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.7.0-rc.1); field testing still centers on stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1).
