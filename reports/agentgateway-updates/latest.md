@@ -1,43 +1,51 @@
-# agentgateway-updates - 2026-12-18
+# agentgateway-updates - 2026-12-19
 
-**agentgateway focused on UI/demo polish and runtime cleanup after yesterday’s auth overhaul: 31 PRs merged across 2 repos, no new releases, with notable security-hardening and LLM performance work.**
+**agentgateway shipped v1.9.0-alpha.1 and kept landing LLM translation work plus demo-facing UI/runtime changes: 27 PRs merged across 2 repos since the last report.**
 
 ## Releases
 
-None in window. Current latest stable: [agentgateway v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) (2026-12-01, fixes Flux deployment of the v1.8.0 CRD Helm chart). Current latest pre-release: [agentgateway v1.7.0-rc.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.7.0-rc.1) (2026-10-26). `website`, `community`, and `benchmarks` had no releases from tool results.
+- `agentgateway` — [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1) — 2026-12-19 — pre-release with Chat Completions↔Responses/Messages IR work, OIDC/session key hardening, UI flow unification, and Substrate egress updates. Current latest stable: [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1). Current latest pre-release: [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1).
+- `website` — None in window. No releases from tool results.
+- `benchmarks` — None in window. No releases from tool results.
+- `community` — None in window. No releases from tool results.
 
 ## Highlights
 
-- `agentgateway` merged [ui: unify the multi-step form flows](https://github.com/agentgateway/agentgateway/pull/5040), consolidating policy/setup workflows so demos should feel more consistent across auth, backend TLS, MCP auth, guardrails, OIDC, and rate-limit screens.
-- The runtime/admin path is changing under the UI: [Remove effective config endpoint](https://github.com/agentgateway/agentgateway/pull/5017) drops `/api/config/effective` in favor of runtime summaries, so any tooling or demo scripts that depended on the old endpoint should be retested.
-- Security/compliance posture improved with [Mount the managed session and OIDC cookie keys as files by default](https://github.com/agentgateway/agentgateway/pull/5006), avoiding Secret `env` injection patterns that many admission policies reject.
-- LLM dataplane efficiency improved in [llm: reduce translation work and stream memory use](https://github.com/agentgateway/agentgateway/pull/5025), which matters for larger streamed demos and high-concurrency eval runs.
-- Model and chat setup UX kept moving with [Save and test chat models with the UI session](https://github.com/agentgateway/agentgateway/pull/5032) and [ui: expose model setup hints and use them in the UI](https://github.com/agentgateway/agentgateway/pull/5026), making first-run demos easier.
-- Auth-related UI cleanup continued immediately after the unified-auth change: [Remove the "Only allow this for MCP" checkbox](https://github.com/agentgateway/agentgateway/pull/5036) and [ui: hide basic auth validation mode on the Authentication page](https://github.com/agentgateway/agentgateway/pull/5034) indicate the product surface is being simplified around the new auth model.
-- `website` updated reference docs through [#1818](https://github.com/agentgateway/website/pull/1818), plus several automated draft-doc merges, so docs may now reflect the fast-moving auth/runtime changes from the main repo.
+- New prerelease [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1) shipped, so field testing should shift from stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) to the 1.9 line when validating upcoming demo flows.
+- [#5062](https://github.com/agentgateway/agentgateway/pull/5062) adds Chat Completions clients → Responses backends through the IR, which broadens backend/provider compatibility for demos while preserving native Chat Completions when available.
+- The same LLM translation theme continued across merged PRs [#5061](https://github.com/agentgateway/agentgateway/pull/5061), [#5054](https://github.com/agentgateway/agentgateway/pull/5054), [#5053](https://github.com/agentgateway/agentgateway/pull/5053), [#5052](https://github.com/agentgateway/agentgateway/pull/5052), [#5049](https://github.com/agentgateway/agentgateway/pull/5049), and [#4958](https://github.com/agentgateway/agentgateway/pull/4958): agentgateway is clearly tightening cross-API/model interoperability for streamed traffic.
+- [#5059](https://github.com/agentgateway/agentgateway/pull/5059) exposes model prices and reasoning types in model metadata, which should help UI-driven demos explain cost/routing tradeoffs directly from the gateway.
+- [#5040](https://github.com/agentgateway/agentgateway/pull/5040), [#5060](https://github.com/agentgateway/agentgateway/pull/5060), and [#5037](https://github.com/agentgateway/agentgateway/pull/5037) keep improving setup UX, especially around API keys and client onboarding.
+- [#5017](https://github.com/agentgateway/agentgateway/pull/5017) removes `/api/config/effective`; any scripts, screenshots, or demo helpers that depended on that admin/runtime view should be rechecked.
+- Security/compliance posture improved in [#5006](https://github.com/agentgateway/agentgateway/pull/5006): managed session and OIDC cookie keys mount as files by default instead of Secret env vars, which better fits hardened cluster policies.
+- [#5035](https://github.com/agentgateway/agentgateway/pull/5035) lets Substrate actors reach the gateway’s own `llm` and `mcp` sections via the egress gateway, a meaningful integration change for agentic and internal-service demos.
+- `website` merged ops/docs work such as [#1822](https://github.com/agentgateway/website/pull/1822) and [#1823](https://github.com/agentgateway/website/pull/1823), so reference material may now better match the rapidly changing 1.9-alpha behavior.
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged date |
 | --- | --- | --- | --- | --- |
+| agentgateway | [#5062](https://github.com/agentgateway/agentgateway/pull/5062) | llm: send Chat Completions requests to Responses backends through the IR | markuskobler | 2026-12-19 |
+| agentgateway | [#5061](https://github.com/agentgateway/agentgateway/pull/5061) | llm: stream Messages replies to Responses clients through the IR | markuskobler | 2026-12-18 |
+| agentgateway | [#5059](https://github.com/agentgateway/agentgateway/pull/5059) | llm: expose prices and reasoning types in models info | howardjohn | 2026-12-18 |
+| agentgateway | [#5054](https://github.com/agentgateway/agentgateway/pull/5054) | llm: stream native Gemini replies to Chat Completions clients through the IR | markuskobler | 2026-12-18 |
+| agentgateway | [#5053](https://github.com/agentgateway/agentgateway/pull/5053) | llm: stream Responses replies to Messages clients through the IR | markuskobler | 2026-12-18 |
+| agentgateway | [#5052](https://github.com/agentgateway/agentgateway/pull/5052) | llm: stream Chat Completions replies to Responses clients | markuskobler | 2026-12-18 |
+| agentgateway | [#5049](https://github.com/agentgateway/agentgateway/pull/5049) | llm: stream Chat Completions replies to Messages clients through the IR | markuskobler | 2026-12-18 |
 | agentgateway | [#5040](https://github.com/agentgateway/agentgateway/pull/5040) | ui: unify the multi-step form flows | howardjohn | 2026-12-18 |
-| agentgateway | [#5038](https://github.com/agentgateway/agentgateway/pull/5038) | Box more things to reduce per-connection heap overhead | howardjohn | 2026-12-18 |
-| agentgateway | [#5032](https://github.com/agentgateway/agentgateway/pull/5032) | Save and test chat models with the UI session | howardjohn | 2026-12-17 |
-| agentgateway | [#5026](https://github.com/agentgateway/agentgateway/pull/5026) | ui: expose model setup hints and use them in the UI | howardjohn | 2026-12-17 |
-| agentgateway | [#5025](https://github.com/agentgateway/agentgateway/pull/5025) | llm: reduce translation work and stream memory use | markuskobler | 2026-12-17 |
+| agentgateway | [#5037](https://github.com/agentgateway/agentgateway/pull/5037) | ui: Revamp client setup page | howardjohn | 2026-12-18 |
+| agentgateway | [#5035](https://github.com/agentgateway/agentgateway/pull/5035) | substrate: serve the llm and mcp sections to actors on the egress gateway | EItanya | 2026-12-18 |
 | agentgateway | [#5017](https://github.com/agentgateway/agentgateway/pull/5017) | Remove effective config endpoint | howardjohn | 2026-12-17 |
 | agentgateway | [#5006](https://github.com/agentgateway/agentgateway/pull/5006) | Mount the managed session and OIDC cookie keys as files by default | AlecGoncharow | 2026-12-17 |
-| agentgateway | [#5036](https://github.com/agentgateway/agentgateway/pull/5036) | Remove the "Only allow this for MCP" checkbox | howardjohn | 2026-12-17 |
-| agentgateway | [#5034](https://github.com/agentgateway/agentgateway/pull/5034) | ui: hide basic auth validation mode on the Authentication page | stevenctl | 2026-12-18 |
-| agentgateway | [#5031](https://github.com/agentgateway/agentgateway/pull/5031) | Include llm.pathPrefix in same-origin URLs | howardjohn | 2026-12-17 |
-| website | [#1818](https://github.com/agentgateway/website/pull/1818) | [Automated] Update reference docs (main) from agentgateway main | github-actions[bot] | 2026-12-17 |
-| website | [#1613](https://github.com/agentgateway/website/pull/1613) | Keep only the blog RSS feeds; turn off git page dates | kristin-kronstain-brown | 2026-12-17 |
-| website | +9 more | https://github.com/search?q=org%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-176type=pullrequests |  |  |
-| agentgateway | +10 more | https://github.com/search?q=org%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-176type=pullrequests |  |  |
+| website | [#1823](https://github.com/agentgateway/website/pull/1823) | Bump docs-theme-extras to v0.9.1 | kristin-kronstain-brown | 2026-12-18 |
+| website | [#1822](https://github.com/agentgateway/website/pull/1822) | Install Loki, Tempo, and Grafana from the grafana-community Helm repo | kristin-kronstain-brown | 2026-12-18 |
+| website | +1 more | https://github.com/search?q=org%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-18&type=pullrequests |  |  |
+| agentgateway | +11 more | https://github.com/search?q=org%3Aagentgateway+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-18&type=pullrequests |  |  |
 
 ## Watch list
 
-- Re-test any UI automation or demos that used `/api/config/effective` after [#5017](https://github.com/agentgateway/agentgateway/pull/5017); the runtime/config read path changed.
-- Re-validate auth walkthroughs after the rapid follow-on UI cleanup in [#5040](https://github.com/agentgateway/agentgateway/pull/5040), [#5036](https://github.com/agentgateway/agentgateway/pull/5036), and [#5034](https://github.com/agentgateway/agentgateway/pull/5034).
-- On hardened clusters, verify Helm/Kubernetes behavior with managed key files after [#5006](https://github.com/agentgateway/agentgateway/pull/5006), especially around session and OIDC bootstrapping.
-- No newer RC appeared beyond [v1.7.0-rc.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.7.0-rc.1); field testing still centers on stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1).
+- Test the new prerelease [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1) on `omni-viper` before relying on it for demos; the release bundles a lot of still-moving LLM translation work.
+- Re-test any tooling that called `/api/config/effective` after [#5017](https://github.com/agentgateway/agentgateway/pull/5017); the UI/runtime state path changed.
+- Validate hardened-cluster installs after [#5006](https://github.com/agentgateway/agentgateway/pull/5006), especially OIDC/session bootstrap and policies that previously flagged Secret env injection.
+- For Substrate demos, verify actor access boundaries after [#5035](https://github.com/agentgateway/agentgateway/pull/5035); access is authority-based and the PR notes separate listeners for `llm` and `mcp` remain important.
+- Watch model metadata/UI assumptions after [#5059](https://github.com/agentgateway/agentgateway/pull/5059); pricing and reasoning data are now surfaced directly and may affect screenshots or expected API payloads.
