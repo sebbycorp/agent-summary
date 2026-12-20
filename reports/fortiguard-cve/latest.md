@@ -1,15 +1,16 @@
-# fortiguard-cve - 2026-12-19
-Review/action needed: fw-maniak-hq is running FortiOS v7.4.11, and 3 FortiOS PSIRT advisories published in the last 30 days affect 7.4.11.
+# fortiguard-cve - 2026-12-20
+Review: 2 FortiGuard PSIRT items for the last 30 days concern FortiOS/FortiGate; fw-maniak-hq is affected by FG-IR-26-288 and not affected by FG-IR-26-291. No Fortinet product Outbreak Alerts were found in the last 30 days.
 
-Device: fw-maniak-hq  
-Model: FortiGate 80F  
-FortiOS: v7.4.11 build 2878
+Managed firewall: **fw-maniak-hq**  
+Model: **FortiGate 80F**  
+Running FortiOS: **7.4.11 build 2878**
 
-| date | advisory id | CVE ids | product | affects 7.4.11? | link |
+| date | advisory id / alert | CVE ids | product | affects 7.4.11? | link |
 |---|---|---|---|---|---|
-| 2026-12-09 | FG-IR-26-291 | CVE-2026-149133 | FortiOS | no | https://fortiguard.fortinet.com/psirt/FG-IR-26-291 |
-| 2026-12-09 | FG-IR-26-288 | CVE-2026-142392 | FortiOS SSL-VPN | yes | https://fortiguard.fortinet.com/psirt/FG-IR-26-288 |
-| 2026-12-09 | FG-IR-26-289 | CVE-2026-144390 | FortiOS CAPWAP | yes | https://fortiguard.fortinet.com/psirt/FG-IR-26-289 |
-| 2026-12-09 | FG-IR-26-287 | CVE-2026-142391 | FortiOS Web-Mode SSL-VPN | yes | https://fortiguard.fortinet.com/psirt/FG-IR-26-287 |
+| 2026-12-09 | FG-IR-26-291 | CVE-2026-149133 | FortiOS (FortiGate/FortiProxy) | no | https://fortiguard.fortinet.com/psirt/FG-IR-26-291 |
+| 2026-12-09 | FG-IR-26-288 | CVE-2026-142392 | FortiOS SSL-VPN (FortiGate/FortiProxy) | yes | https://fortiguard.fortinet.com/psirt/FG-IR-26-288 |
 
-Outbreak Alerts feed: no Fortinet product outbreak alerts matching FortiOS / FortiGate / FortiAP / FortiProxy in the last 30 days.
+Notes:
+- FG-IR-26-291 CSAF states **FortiOS 7.4 all versions** are known not affected.
+- FG-IR-26-288 CSAF states **FortiOS 7.4.0 through 7.4.12** are affected; 7.4.13 and later are not affected, so **7.4.11 is affected**.
+- The PSIRT feed and Outbreak Alerts feed were both reachable.
