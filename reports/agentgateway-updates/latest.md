@@ -1,32 +1,30 @@
-# agentgateway-updates - 2026-12-20
+# agentgateway-updates - 2026-12-21
 
-**Quiet day upstream: no new releases landed after the last report, but agentgateway merged one important LLM-interop change and website docs caught up with model policy and guard behavior.**
+**Quiet upstream day: no new releases since the last report, and one merged agentgateway PR fixed Windows LLM test-fixture line endings after the prior API-translation work.**
 
 ## Releases
 
 - `agentgateway` — None in window. Current latest stable: [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1). Current latest pre-release: [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1).
 - `website` — None in window.
-- `community` — None in window.
 - `benchmarks` — None in window.
+- `community` — None in window.
 
 ## Highlights
 
-- No releases were published in the window, so the current demo baselines remain stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) and pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1).
-- [agentgateway#5062](https://github.com/agentgateway/agentgateway/pull/5062) is the key upstream change: Chat Completions requests can now reach Responses-only providers and models through the IR, which matters for demos that mix OpenAI-compatible clients with newer backend APIs.
-- The same PR keeps native Chat Completions preferred when both APIs are available, reducing surprise for existing clients while broadening fallback/provider coverage in test environments.
-- [agentgateway#5062](https://github.com/agentgateway/agentgateway/pull/5062) also preserves shared request fields like prompt caching, safety identifiers, and service tier, so cost/routing/security demo stories should behave more consistently across backend API styles.
-- The PR explicitly rejects unsupported custom tools before the upstream request is sent in [agentgateway#5062](https://github.com/agentgateway/agentgateway/pull/5062), which is worth testing in client demos that exercise tool-calling edge cases.
-- [website#1819](https://github.com/agentgateway/website/pull/1819) updated docs for model policies and guards, so field docs and screenshots may now better match the current 1.9-alpha behavior.
+- No releases were published in the window, so demo baselines remain the current stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) and pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1).
+- [agentgateway#5065](https://github.com/agentgateway/agentgateway/pull/5065) fixed the Windows test job by ensuring LLM test fixtures are checked out with LF line endings at their new path.
+- The PR exists because the fixture line-ending rule still pointed at the old location after [agentgateway#5062](https://github.com/agentgateway/agentgateway/pull/5062), so this is follow-up hardening for the new LLM request-translation work already called out in the previous digest.
+- One fixture that intentionally uses CRLF is now skipped by that rule in [agentgateway#5065](https://github.com/agentgateway/agentgateway/pull/5065), reducing false CI failures on Windows.
+- For field demos, this is mostly a confidence/portability update rather than a user-visible feature: it lowers CI noise around the same LLM interoperability area that changed in the prior report.
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged date |
 | --- | --- | --- | --- | --- |
-| agentgateway | [#5062](https://github.com/agentgateway/agentgateway/pull/5062) | llm: send Chat Completions requests to Responses backends through the IR | markuskobler | 2026-12-19 |
-| website | [#1819](https://github.com/agentgateway/website/pull/1819) | doc updates for model policies and guards | artberger | 2026-12-19 |
+| agentgateway | [#5065](https://github.com/agentgateway/agentgateway/pull/5065) | build: check out llm test fixtures with LF line endings | ymesika | 2026-12-20 |
 
 ## Watch list
 
-- Keep testing against pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1); even without a new release in this window, [agentgateway#5062](https://github.com/agentgateway/agentgateway/pull/5062) expands client↔backend API translation behavior in a demo-visible way.
-- Re-test Chat Completions clients against Responses-only backends after [agentgateway#5062](https://github.com/agentgateway/agentgateway/pull/5062), especially prompt caching, service-tier propagation, refusal formatting, and tool-calling behavior.
-- Validate that custom-tool demo flows fail clearly before upstream dispatch after [agentgateway#5062](https://github.com/agentgateway/agentgateway/pull/5062); this is a likely edge case for interoperability demos on omni-viper.
+- Keep testing against pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1); there was no new release in this window, but it remains the active pre-release baseline.
+- Re-run any Windows-based validation around the LLM fixture/test path after [agentgateway#5065](https://github.com/agentgateway/agentgateway/pull/5065), especially if demo pipelines exercise cross-platform CI.
+- Continue watching the LLM API-translation area introduced in [agentgateway#5062](https://github.com/agentgateway/agentgateway/pull/5062); this follow-up suggests more test and polish changes may land before the next release.
