@@ -1,35 +1,39 @@
-# agentgateway-updates - 2026-12-22
+# agentgateway-updates - 2026-12-23
 
-**Docs caught up with two upstream API/LLM changes and one website dependency bump; no new releases shipped, and 4 PRs merged across 1 active repo in the window.**
+**Claude Opus 5.6 landed in `agentgateway`; no releases shipped, and 8 PRs merged across `agentgateway` and `website` in the window.**
 
 ## Releases
 
-- `agentgateway` — None in window. Current latest stable: [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) (2026-12-01). Current latest pre-release: [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1) (2026-12-19), highlighting Gemini/Vertex Interactions API Detect routing plus broader LLM/API work. 
+- `agentgateway` — None in window. Current latest stable: [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) (2026-12-01). Current latest pre-release: [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1) (2026-12-19), covering broad LLM/API work including Detect-based Gemini/Vertex interactions support.
 - `website` — None in window.
-- `benchmarks` — None in window.
 - `community` — None in window.
+- `benchmarks` — None in window.
 
 ## Highlights
 
-- No new releases landed in the window, so demo baselines remain stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) and pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1).
-- [website#1803](https://github.com/agentgateway/website/pull/1803) published docs for upstream [agentgateway#4762](https://github.com/agentgateway/agentgateway/pull/4762), clarifying that Gemini and Vertex Interactions API requests are treated as `Detect` traffic.
-- That same docs PR notes Interactions API requests can use model routing and Detect metadata extraction, but request/response prompt guardrails and format conversion do not run there, which is important to validate in demos using Gemini or Vertex endpoints.
-- [website#1780](https://github.com/agentgateway/website/pull/1780) documented upstream [agentgateway#4664](https://github.com/agentgateway/agentgateway/pull/4664): clients can send `If-Match` with a resource `revision` on single-resource config writes/deletes to avoid stale overwrites and get `412` on conflicts.
-- For field engineers, the `If-Match` change matters when demoing UI or API-driven config edits in hybrid/database-backed setups, because concurrent updates now fail safely instead of silently clobbering newer state.
-- [website#1820](https://github.com/agentgateway/website/pull/1820) refreshed reference docs from `agentgateway` main, so docs consumers should expect the latest API/reference surface to be reflected on the site.
-- [website#1824](https://github.com/agentgateway/website/pull/1824) bumped `docs-theme-extras` to v0.9.2, a low-risk website dependency update.
+- Core product work resumed after the last report with [agentgateway#5082](https://github.com/agentgateway/agentgateway/pull/5082), adding Claude Opus 5.6 support and fixes for schema-enforcement failures; that matters for demos using newly released Anthropic models or structured-output flows.
+- The `agentgateway` repo still has no new tagged release since [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1), so field demos remain on the same release baseline while mainline model support keeps moving.
+- [website#1835](https://github.com/agentgateway/website/pull/1835) documented the new `agentgateway_downstream_connections_active` metric, useful for validating connection pressure during load or multi-client demos.
+- [website#1843](https://github.com/agentgateway/website/pull/1843) documented stricter MCP behavior requiring single-valued routing and session headers, worth regression-testing for MCP clients and proxies that may duplicate headers.
+- [website#1855](https://github.com/agentgateway/website/pull/1855) documented JWT behavior that skips JWKS keys not marked for signing, which can affect identity-provider interoperability and troubleshooting in secured demos.
+- The rest of the website activity was documentation and doc-site maintenance: [website#1825](https://github.com/agentgateway/website/pull/1825), [#1856](https://github.com/agentgateway/website/pull/1856), [#1857](https://github.com/agentgateway/website/pull/1857), and [#1858](https://github.com/agentgateway/website/pull/1858).
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged date |
 | --- | --- | --- | --- | --- |
-| website | [#1803](https://github.com/agentgateway/website/pull/1803) | [Automated] Draft docs (agentgateway): llm: support Gemini and Vertex Interactions API via Detect | github-actions[bot] | 2026-12-21 |
-| website | [#1780](https://github.com/agentgateway/website/pull/1780) | [Automated] Draft docs (agentgateway): prevent stale writes with If-Match | github-actions[bot] | 2026-12-21 |
-| website | [#1820](https://github.com/agentgateway/website/pull/1820) | [Automated] Update reference docs (main) from agentgateway main | github-actions[bot] | 2026-12-21 |
-| website | [#1824](https://github.com/agentgateway/website/pull/1824) | Bump docs-theme-extras to v0.9.2 | kristin-kronstain-brown | 2026-12-21 |
+| agentgateway | [#5082](https://github.com/agentgateway/agentgateway/pull/5082) | llm: add Claude Opus 5.6 and handle schema enforcement failures | howardjohn | 2026-12-22 |
+| website | [#1835](https://github.com/agentgateway/website/pull/1835) | [Automated] Draft docs (agentgateway): metrics: add agentgateway_downstream_connections_active guage | github-actions[bot] | 2026-12-22 |
+| website | [#1843](https://github.com/agentgateway/website/pull/1843) | [Automated] Draft docs (agentgateway): mcp: require single-valued MCP routing and session headers | github-actions[bot] | 2026-12-22 |
+| website | [#1855](https://github.com/agentgateway/website/pull/1855) | [Automated] Draft docs (agentgateway): jwt: skip JWKS keys not marked for signing | github-actions[bot] | 2026-12-22 |
+| website | [#1825](https://github.com/agentgateway/website/pull/1825) | [Automated] Docs fixes: virtual-models | github-actions[bot] | 2026-12-22 |
+| website | [#1858](https://github.com/agentgateway/website/pull/1858) | Fix broken links from report #1832 | kristin-kronstain-brown | 2026-12-22 |
+| website | [#1856](https://github.com/agentgateway/website/pull/1856) | Use the group snippet for model and backend kinds | artberger | 2026-12-22 |
+| website | [#1857](https://github.com/agentgateway/website/pull/1857) | Fix doc tests that failed in a nightly run | github-actions[bot] | 2026-12-22 |
 
 ## Watch list
 
-- Keep testing against pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1); it remains the newest upstream cut and includes the Interactions API work documented in [website#1803](https://github.com/agentgateway/website/pull/1803).
-- Verify Gemini and Vertex `/interactions` demo flows with guardrail expectations: per [website#1803](https://github.com/agentgateway/website/pull/1803), those requests route as `Detect`, so prompt guards and format conversion do not apply there.
-- Exercise concurrent config editing on omni-viper or similar demo setups that use stored resources: [website#1780](https://github.com/agentgateway/website/pull/1780) says `If-Match`/`revision` now protects single-resource writes and deletes with `412` conflict behavior.
+- No new release has been cut after [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1), so test upcoming demos against `main` changes like [agentgateway#5082](https://github.com/agentgateway/agentgateway/pull/5082) if Claude Opus 5.6 support matters.
+- Validate structured-output and schema-enforced Anthropic demos after [agentgateway#5082](https://github.com/agentgateway/agentgateway/pull/5082), since it explicitly addresses schema enforcement failures.
+- Re-test MCP clients behind proxies or gateways for duplicate header handling after the docs in [website#1843](https://github.com/agentgateway/website/pull/1843) clarified single-valued routing/session header requirements.
+- Re-check IdP/JWKS setups that publish mixed-use keys after [website#1855](https://github.com/agentgateway/website/pull/1855), because only signing-designated keys should now be considered.
