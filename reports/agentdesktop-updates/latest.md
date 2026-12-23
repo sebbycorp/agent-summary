@@ -1,6 +1,6 @@
-# agentdesktop-updates - 2026-12-22
+# agentdesktop-updates - 2026-12-23
 
-`agentdesktop` merged one meaningful controller change and no new releases shipped: enrollment-token claims are now persisted on devices, which matters for future policy targeting and for retesting agentgateway-related enrollment flows.
+No new upstream activity landed since the 2026-12-22 report: no releases, merged PRs, or commits were visible in `agentdesktop-dev`, so there is nothing new to retest for agentgateway integrations (Copilot CLI, Claude Code, Pi, or OpenCode).
 
 ## Releases
 
@@ -11,21 +11,18 @@
 
 ## Highlights
 
-- `agentdesktop` was the only repo pushed in the window; `website` had no visible commits or release activity: [repo search](https://github.com/search?q=org%3Aagentdesktop-dev+pushed%3A%3E%3D2026-12-15&type=repositories).
-- Merged PR [#355](https://github.com/agentdesktop-dev/agentdesktop/pull/355) stores all verified enrollment-token claims with the enrolled device, including operator-added claims like `department`, and returns them in device list/detail APIs.
-- That same change adds DB migration `0010` for `enrollment_token_claims_json`, so downstream demos should verify upgraded controllers preserve enrollment behavior across schema changes: [PR #355](https://github.com/agentdesktop-dev/agentdesktop/pull/355).
-- Claims are fixed at enrollment time and only change if a device reenrolls with another token, which is important for future policy assignment and for testing deterministic gateway access decisions tied to enrollment metadata: [PR #355](https://github.com/agentdesktop-dev/agentdesktop/pull/355).
-- Nothing in this window changed Copilot CLI, Claude Code, Pi, or OpenCode integrations directly, but the new device claim plumbing is adjacent to controller-side identity and may affect future agentgateway targeting work: [commit](https://github.com/agentdesktop-dev/agentdesktop/commit/4583e3dd54beb71fa26d2771478f0b8e5abb4b78).
-- No release cut followed the merge yet, so this functionality is upstream-on-main rather than in a new packaged version; demo environments pinned to [v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1) will not include it yet.
+- No repos in `agentdesktop-dev` showed pushes on or after 2026-12-22 in GitHub repository search, so there were no newly active repos to inspect in this window: [repo search](https://github.com/search?q=org%3Aagentdesktop-dev+pushed%3A%3E%3D2026-12-22&type=repositories).
+- No merged pull requests were returned for `org:agentdesktop-dev is:pr is:merged merged:>=2026-12-22`, so there are no new features, breaking changes, or security fixes to call out: [PR search](https://github.com/search?q=org%3Aagentdesktop-dev+is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-22&type=pullrequests).
+- First-page commit queries for both `agentdesktop` and `website` since 2026-12-22 returned no commits, confirming no notable unreleased changes landed outside PR flow in this window.
+- For demos, the most recent packaged upstream remains [agentdesktop v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1), which previously added Cursor policy/telemetry hooks and fixed repeated tabs during gateway OIDC sign-in.
+- Nothing new in this window changes agentgateway-facing integrations for Copilot CLI, Claude Code, Pi, or OpenCode.
 
 ## Merged PRs by repo
 
-| Repo | PR | Title | Author | Merged date |
-|---|---|---|---|---|
-| agentdesktop | [#355](https://github.com/agentdesktop-dev/agentdesktop/pull/355) | feat(controller): keep enrollment token claims with the device | ibalat | 2026-12-21 |
+None in window.
 
 ## Watch list
 
-- No new release was published after [v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1), so watch for the next cut to see when enrollment-token claims become consumable in packaged demos: [releases](https://github.com/agentdesktop-dev/agentdesktop/releases).
-- Because PR [#355](https://github.com/agentdesktop-dev/agentdesktop/pull/355) adds controller/device API fields and a schema migration, test enrollment, device detail views, and any future agentgateway policy selection against upgraded controllers before demoing on omni-viper.
-- `website` showed no commits in the window, so there is nothing new to validate in docs or public messaging for Copilot CLI, Claude Code, Pi, or OpenCode onboarding: [repo](https://github.com/agentdesktop-dev/website).
+- No new release has shipped after [v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1); keep watching for the next cut before expecting new packaged behavior in demos: [releases](https://github.com/agentdesktop-dev/agentdesktop/releases).
+- Continue validating the current gateway-related behavior from [v0.8.1](https://github.com/agentdesktop-dev/agentdesktop/releases/tag/v0.8.1), especially the OIDC sign-in flow fix, because nothing newer landed in this reporting window.
+- `website` still shows no releases and no commits in the window, so there are no new docs or onboarding changes to review for Copilot CLI, Claude Code, Pi, or OpenCode users: [repo](https://github.com/agentdesktop-dev/website).
