@@ -1,6 +1,6 @@
-# agentgateway-updates - 2026-12-24
+# agentgateway-updates - 2026-12-25
 
-**Agentgateway added customizable guardrail rejection bodies; no releases shipped in-window, and 1 PR merged across 1 repo.**
+No releases shipped; agentgateway only merged 2 low-risk maintenance PRs in-window, with no obvious demo-impacting feature or API change.
 
 ## Releases
 
@@ -11,19 +11,19 @@
 
 ## Highlights
 
-- [agentgateway#5112](https://github.com/agentgateway/agentgateway/pull/5112) added `bodyExpression` for guardrail rejection bodies, letting operators return custom client-facing error payloads using the rejecting guardrail's output without relying on buffering-heavy transformations.
-- That matters for demos because rejected requests can now return structured JSON or richer error bodies while preserving streaming behavior, especially for LLM traffic where transformation-based workarounds were problematic, per the PR description in [agentgateway#5112](https://github.com/agentgateway/agentgateway/pull/5112).
-- No new release was published after the prior report; demo baselines remain the current stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) or pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1).
+- No release was published after the prior report; demo baselines remain stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) or the pre-release track [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1).
+- [agentgateway#5120](https://github.com/agentgateway/agentgateway/pull/5120) reduces HBONE test flakiness by retrying when a picked stats port is stolen by a parallel test, which matters mainly for CI stability rather than product behavior.
+- [agentgateway#5111](https://github.com/agentgateway/agentgateway/pull/5111) bumped `es-toolkit` to 1.54.0 in the UI dependency tree, a routine maintenance update without stated feature impact.
 - No merged PRs landed in `website`, `community`, or `benchmarks` during the window.
 
 ## Merged PRs by repo
 
 | Repo | PR | Title | Author | Merged date |
 | --- | --- | --- | --- | --- |
-| agentgateway | [#5112](https://github.com/agentgateway/agentgateway/pull/5112) | guardrails: add bodyExpression for custom rejection bodies | marcogschmidt | 2026-12-23 |
+| agentgateway | [#5120](https://github.com/agentgateway/agentgateway/pull/5120) | test: retry on stats port collision in hbone metrics test | marcogschmidt | 2026-12-24 |
+| agentgateway | [#5111](https://github.com/agentgateway/agentgateway/pull/5111) | ui: bump es-toolkit to 1.54.0 | marcogschmidt | 2026-12-24 |
 
 ## Watch list
 
-- Test prompt-guard and webhook-guard demo flows against [agentgateway#5112](https://github.com/agentgateway/agentgateway/pull/5112), especially where clients expect structured JSON error responses.
-- Validate that custom rejection bodies behave correctly on streamed LLM requests, since the stated goal of [agentgateway#5112](https://github.com/agentgateway/agentgateway/pull/5112) is to avoid buffering workarounds that broke streaming traffic.
-- Keep tracking the unreleased gap between stable [v1.8.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.8.1) and pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1) for features that may matter in upcoming demos.
+- Keep testing upcoming demo scenarios against pre-release [v1.9.0-alpha.1](https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0-alpha.1), since that remains the newest place where substantive LLM and API work has landed.
+- No new CRD, API, deprecation, or security items surfaced in-window from merged PRs.
