@@ -1,4 +1,4 @@
-# advent-of-cve - 2026-12-24
+# advent-of-cve - 2026-12-25
 no new door today
 
 | Door | Title | CVE | Part 1 | Part 2 | Points | Details |
